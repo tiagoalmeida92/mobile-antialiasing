@@ -27,8 +27,9 @@ private:
     const EGLContext mEglContext;
     GLuint mProgram;
     GLuint vertexBuffer;
-    std::vector<tinyobj::shape_t> shapes;
     GLuint index_buffer;
+    std::vector<tinyobj::shape_t> shapes;
+
 };
 
 extern Renderer *createRenderer();
