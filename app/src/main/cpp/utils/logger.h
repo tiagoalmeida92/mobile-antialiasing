@@ -1,0 +1,13 @@
+#ifndef NDKTEST_LOGGER_H
+#define NDKTEST_LOGGER_H
+
+#include <android/log.h>
+
+#define LOG_TAG "NDK Test"
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
+#define LOGV(...) __android_log_print(ANDROID_LOG_VERBOSE, LOG_TAG, __VA_ARGS__)
+//TODO logs might slowdown the app
+
+
+
+#endif //NDKTEST_LOGGER_H

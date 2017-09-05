@@ -1,0 +1,38 @@
+#ifndef NDKTEST_GLES3JNI_H
+#define NDKTEST_GLES3JNI_H
+
+#include <jni.h>
+#include <string>
+#include <stdlib.h>
+#include <math.h>
+
+#include "utils/opengl.h"
+
+#include "utils/logger.h"
+#include "utils/myJNIHelper.h"
+#include "utils/tiny_obj_loader.h"
+
+
+
+class Renderer {
+public:
+    virtual ~Renderer();
+    void resize(int w, int h);
+    bool init();
+    void render();
+    Renderer();
+
+private:
+
+    const EGLContext mEglContext;
+    GLuint mProgram;
+    GLuint vertexBuffer;
+    std::vector<tinyobj::shape_t> shapes;
+    GLuint index_buffer;
+};
+
+extern Renderer *createRenderer();
+extern MyJNIHelper* jniHelper;
+
+
+#endif //NDKTEST_GLES3JNI_H

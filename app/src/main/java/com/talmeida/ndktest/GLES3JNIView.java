@@ -1,0 +1,38 @@
+package com.talmeida.ndktest;
+
+import android.content.Context;
+import android.opengl.GLSurfaceView;
+
+import javax.microedition.khronos.egl.EGLConfig;
+import javax.microedition.khronos.opengles.GL10;
+
+class GLES3JNIView extends GLSurfaceView {
+    private static final String TAG = "GLES3JNI";
+    private static final boolean DEBUG = true;
+    private final Context mContext;
+
+    public GLES3JNIView(Context context) {
+        super(context);
+        mContext = context;
+
+        setEGLConfigChooser(8, 8, 8, 0, 16, 0);
+        setEGLContextClientVersion(3); //OpenGL 3.0+
+        setRenderer(new Renderer());
+    }
+
+    private class Renderer implements GLSurfaceView.Renderer {
+        public void onSurfaceCreated(GL10 gl, EGLConfig config) {
+            String pathToInternalDir = mContext.getFilesDir().getAbsolutePath();
+            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir);
+        }
+
+        public void onSurfaceChanged(GL10 gl, int width, int height) {
+            //  GLES3JNILib.resize(width, height);
+        }
+
+        public void onDrawFrame(GL10 gl) {
+            GLES3JNILib.step();
+        }
+
+    }
+}
