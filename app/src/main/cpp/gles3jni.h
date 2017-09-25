@@ -6,12 +6,15 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "utils/opengl.h"
+#include "glm/glm.hpp"
+#include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtc/type_ptr.inl"
 
+#include "utils/opengl.h"
 #include "utils/logger.h"
 #include "utils/myJNIHelper.h"
 #include "utils/tiny_obj_loader.h"
-
+#include "Camera.h"
 
 
 class Renderer {
@@ -29,6 +32,8 @@ private:
     GLuint vertexBuffer;
     GLuint index_buffer;
     std::vector<tinyobj::shape_t> shapes;
+
+    Camera* camera;
 
 };
 

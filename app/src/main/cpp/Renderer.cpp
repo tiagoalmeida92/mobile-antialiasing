@@ -5,8 +5,9 @@
 static const char VERTEX_SHADER[] =
         "#version 300 es\n"
                 "layout(location = 0) in vec4 in_Position;\n"
+                "layout(location = 4) uniform mat4 MVP;\n"
                 "void main(void){\n"
-                "    gl_Position = in_Position;\n"
+                "    gl_Position = MVP * in_Position;\n"
                 "}\n";
 
 static const char FRAGMENT_SHADER[] =
@@ -20,6 +21,8 @@ static const char FRAGMENT_SHADER[] =
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()),
           mProgram(0) {
+
+    camera = new Camera();
 }
 
 Renderer *createRenderer() {
@@ -37,9 +40,11 @@ void Renderer::render() {
 
     glUseProgram(mProgram);
 
+    glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix()));
+
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
-    
+
     int index_buffer_size = 0;
     for (size_t i = 0; i < shapes.size(); i++) {
         glDrawElements(GL_TRIANGLES, (GLsizei) shapes[i].mesh.indices.size(), GL_UNSIGNED_INT,
@@ -57,7 +62,7 @@ void Renderer::render() {
 
 bool Renderer::init() {
 
-    std::string objFile = "square.obj";
+    std::string objFile = "cube.obj";
     bool isFilePresent = jniHelper->ExtractAssetReturnFilename(objFile, objFile);
 
     tinyobj::attrib_t attrib;
@@ -99,6 +104,8 @@ bool Renderer::init() {
         index_buffer_size += sizeof(unsigned int) * shapes[i].mesh.indices.size();
     }
 
+
+
     mProgram = createProgram(VERTEX_SHADER, FRAGMENT_SHADER);
     if (!mProgram)
         return false;
@@ -120,4 +127,5 @@ Renderer::~Renderer() {
 
 void Renderer::resize(int w, int h) {
     glViewport(0, 0, w, h);
+    camera->setAspectRatio(((float) w / h));
 }

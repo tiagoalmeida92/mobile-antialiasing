@@ -27,7 +27,7 @@ class GLES3JNIView extends GLSurfaceView {
         }
 
         public void onSurfaceChanged(GL10 gl, int width, int height) {
-            //  GLES3JNILib.resize(width, height);
+              GLES3JNILib.resize(width, height);
         }
 
         public void onDrawFrame(GL10 gl) {
