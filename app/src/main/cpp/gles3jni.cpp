@@ -2,8 +2,7 @@
 #include "gles3jni.h"
 
 static Renderer *renderer = NULL;
-
-extern MyJNIHelper* jniHelper = NULL;
+MyJNIHelper *gHelperObject = NULL;
 
 extern "C" {
 JNIEXPORT void JNICALL
@@ -23,7 +22,7 @@ Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject ass
     const char *path = env->GetStringUTFChars(pathToInternalDir, NULL);
     LOGV("%s", path);
 
-    jniHelper = new MyJNIHelper(env, assetManager, pathToInternalDir);
+    gHelperObject = new MyJNIHelper(env, assetManager, pathToInternalDir);
 
     LOGV("init called\nInfo:");
     printGlString("Version", GL_VERSION);

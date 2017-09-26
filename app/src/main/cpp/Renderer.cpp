@@ -1,6 +1,7 @@
 #define TINYOBJLOADER_IMPLEMENTATION // define this in only *one* .cc
 
 #include "gles3jni.h"
+#include "utils/myShader.h"
 
 static const char VERTEX_SHADER[] =
         "#version 300 es\n"
@@ -62,8 +63,8 @@ void Renderer::render() {
 
 bool Renderer::init() {
 
-    std::string objFile = "cube.obj";
-    bool isFilePresent = jniHelper->ExtractAssetReturnFilename(objFile, objFile);
+    std::string objFile = "meshes/cube.obj";
+    bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(objFile, objFile);
 
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::material_t> materials;
@@ -105,8 +106,10 @@ bool Renderer::init() {
     }
 
 
+    std::string vertexShader = "shaders/vertex.glsl";
+    std::string fragmentShader = "shaders/fragment.glsl";
 
-    mProgram = createProgram(VERTEX_SHADER, FRAGMENT_SHADER);
+    mProgram = LoadShaders(vertexShader, fragmentShader);
     if (!mProgram)
         return false;
 
