@@ -2,7 +2,6 @@
 
 #include "gles3jni.h"
 #include "utils/myShader.h"
-#include "glm/gtx/fast_trigonometry.inl"
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()),
@@ -26,13 +25,9 @@ void Renderer::render() {
 
     glUseProgram(mProgram);
 
-
     glm::mat4 modelMatrix = glm::rotate(glm::radians(45.0f), glm::vec3(0, 1, 0)) * glm::scale(glm::vec3(2, 2, 2));
 
     glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix() * modelMatrix));
-
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
 
     int index_buffer_size = 0;
     for (size_t i = 0; i < shapes.size(); i++) {
@@ -40,8 +35,6 @@ void Renderer::render() {
                        (void *) index_buffer_size);
         index_buffer_size += sizeof(unsigned int) * shapes[i].mesh.indices.size();
     }
-
-    glDisableVertexAttribArray(0);
 
     glUseProgram(0);
 
@@ -77,6 +70,16 @@ bool Renderer::init() {
     glBufferData(GL_ARRAY_BUFFER, attrib.vertices.size() * sizeof(tinyobj::real_t),
                  &attrib.vertices[0], GL_STATIC_DRAW);
 
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
+
+//    glGenBuffers(1, &normalBuffer);
+//    glBindBuffer(GL_ARRAY_BUFFER, normalBuffer);
+//    glBufferData(GL_ARRAY_BUFFER, attrib.normals.size() * sizeof(tinyobj::real_t),
+//                &attrib.normals[0], GL_STATIC_DRAW);
+
+    //TODO
+
     glGenBuffers(1, &index_buffer);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer);
 
@@ -88,12 +91,13 @@ bool Renderer::init() {
     index_buffer_size = 0;
     for (size_t i = 0; i < shapes.size(); i++) {
         std::vector<int> vertexIndices;
-        for (auto indexObj : shapes[i].mesh.indices) {
-            vertexIndices.push_back(indexObj.vertex_index);
+        std::vector<tinyobj::index_t> indices = shapes[i].mesh.indices;
+        for (int j = 0; j < indices.size(); ++j) {
+            vertexIndices.push_back(indices[j].vertex_index);
         }
         glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, sizeof(unsigned int) * vertexIndices.size(),
                         &vertexIndices[0]);
-        index_buffer_size += sizeof(unsigned int) * shapes[i].mesh.indices.size();
+        index_buffer_size += sizeof(unsigned int) * indices.size();
     }
 
 

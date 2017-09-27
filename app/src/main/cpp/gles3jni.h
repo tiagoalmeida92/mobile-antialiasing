@@ -31,12 +31,18 @@ private:
 
     const EGLContext mEglContext;
     GLuint mProgram;
+
+    //Buffers
     GLuint vertexBuffer;
     GLuint index_buffer;
+    GLuint normalBuffer;
+
+    //Obj loading
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
 
     Camera* camera;
+
 
 };
 
