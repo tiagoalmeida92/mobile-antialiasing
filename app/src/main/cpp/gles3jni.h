@@ -8,7 +8,9 @@
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtx/transform.hpp"
 #include "glm/gtc/type_ptr.inl"
+
 
 #include "utils/opengl.h"
 #include "utils/logger.h"
@@ -32,6 +34,7 @@ private:
     GLuint vertexBuffer;
     GLuint index_buffer;
     std::vector<tinyobj::shape_t> shapes;
+    std::vector<tinyobj::material_t> materials;
 
     Camera* camera;
 
