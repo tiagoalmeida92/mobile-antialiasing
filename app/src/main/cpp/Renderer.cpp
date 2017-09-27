@@ -3,22 +3,6 @@
 #include "gles3jni.h"
 #include "utils/myShader.h"
 
-static const char VERTEX_SHADER[] =
-        "#version 300 es\n"
-                "layout(location = 0) in vec4 in_Position;\n"
-                "layout(location = 4) uniform mat4 MVP;\n"
-                "void main(void){\n"
-                "    gl_Position = MVP * in_Position;\n"
-                "}\n";
-
-static const char FRAGMENT_SHADER[] =
-        "#version 300 es\n"
-                "out vec4 out_Color;\n"
-                "void main(void){\n"
-                "   out_Color = vec4(1,0,0,1);\n"
-                "}\n";
-
-
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()),
           mProgram(0) {
@@ -41,7 +25,10 @@ void Renderer::render() {
 
     glUseProgram(mProgram);
 
-    glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix()));
+
+    glm::mat4 modelMatrix = glm::rotate(90, glm::vec3(1, 1, 1)) * glm::scale(glm::vec3(15, 15, 15));
+
+    glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix() * modelMatrix));
 
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
@@ -63,15 +50,18 @@ void Renderer::render() {
 
 bool Renderer::init() {
 
-    std::string objFile = "meshes/cube.obj";
+    std::string objFile = "meshes/bike_poly.obj";
+    std::string mtlFile = "meshes/bike_poly.mtl";
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(objFile, objFile);
-
+    bool isMtlFilePresent = gHelperObject->ExtractAssetReturnFilename(mtlFile, mtlFile);
+    if(isMtlFilePresent){
+        mtlFile = mtlFile.substr(0, mtlFile.find_last_of("\\/") + 1);
+    }
     tinyobj::attrib_t attrib;
-    std::vector<tinyobj::material_t> materials;
 
 
     std::string err;
-    bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, objFile.c_str());
+    bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, objFile.c_str(), mtlFile.c_str());
 
     if (!err.empty()) { // `err` may contain warning message.
         LOGE("%s", err.c_str());
@@ -125,6 +115,7 @@ Renderer::~Renderer() {
      * cleaning up after a failed init().
      */
 
+    //TODO
 
 }
 
