@@ -2,6 +2,7 @@
 
 #include "gles3jni.h"
 #include "utils/myShader.h"
+#include "glm/gtx/fast_trigonometry.inl"
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()),
@@ -26,7 +27,7 @@ void Renderer::render() {
     glUseProgram(mProgram);
 
 
-    glm::mat4 modelMatrix = glm::rotate(90, glm::vec3(1, 1, 1)) * glm::scale(glm::vec3(15, 15, 15));
+    glm::mat4 modelMatrix = glm::rotate(glm::radians(45.0f), glm::vec3(0, 1, 0)) * glm::scale(glm::vec3(2, 2, 2));
 
     glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix() * modelMatrix));
 
