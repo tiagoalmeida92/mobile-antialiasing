@@ -1,6 +1,9 @@
 #ifndef NDKTEST_GLES3JNI_H
 #define NDKTEST_GLES3JNI_H
 
+static const int VERTEX_INDEX = 0;
+static const int NORMAL_INDEX = 1;
+
 #include <jni.h>
 #include <string>
 #include <stdlib.h>

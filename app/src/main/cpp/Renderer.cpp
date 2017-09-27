@@ -25,7 +25,8 @@ void Renderer::render() {
 
     glUseProgram(mProgram);
 
-    glm::mat4 modelMatrix = glm::rotate(glm::radians(45.0f), glm::vec3(0, 1, 0)) * glm::scale(glm::vec3(2, 2, 2));
+    glm::mat4 modelMatrix = glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
+            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) * glm::scale(glm::vec3(2, 2, 2));
 
     glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix() * modelMatrix));
 
@@ -38,21 +39,27 @@ void Renderer::render() {
 
     glUseProgram(0);
 
-
     checkGlError("Renderer::render");
 }
 
 bool Renderer::init() {
 
-    std::string objFile = "meshes/bike_poly.obj";
-    std::string mtlFile = "meshes/bike_poly.mtl";
+    // Enable depth test
+    glEnable(GL_DEPTH_TEST);
+    // Accept fragment if it closer to the camera than the former one
+    glDepthFunc(GL_LESS);
+
+    // Cull triangles which normal is not towards the camera
+    glEnable(GL_CULL_FACE);
+
+    std::string objFile = "meshes/cube.obj";
+    std::string mtlFile = "meshes/cube.mtl";
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(objFile, objFile);
     bool isMtlFilePresent = gHelperObject->ExtractAssetReturnFilename(mtlFile, mtlFile);
     if(isMtlFilePresent){
         mtlFile = mtlFile.substr(0, mtlFile.find_last_of("\\/") + 1);
     }
     tinyobj::attrib_t attrib;
-
 
     std::string err;
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, objFile.c_str(), mtlFile.c_str());
@@ -65,24 +72,18 @@ bool Renderer::init() {
         exit(1);
     }
 
+    //Create vertex buffer
     glGenBuffers(1, &vertexBuffer);
     glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
     glBufferData(GL_ARRAY_BUFFER, attrib.vertices.size() * sizeof(tinyobj::real_t),
                  &attrib.vertices[0], GL_STATIC_DRAW);
 
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
+    glEnableVertexAttribArray(VERTEX_INDEX);
+    glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
 
-//    glGenBuffers(1, &normalBuffer);
-//    glBindBuffer(GL_ARRAY_BUFFER, normalBuffer);
-//    glBufferData(GL_ARRAY_BUFFER, attrib.normals.size() * sizeof(tinyobj::real_t),
-//                &attrib.normals[0], GL_STATIC_DRAW);
-
-    //TODO
-
+    //Create indices buffer
     glGenBuffers(1, &index_buffer);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer);
-
     int index_buffer_size = 0;
     for (size_t i = 0; i < shapes.size(); i++) {
         index_buffer_size += sizeof(unsigned int) * shapes[i].mesh.indices.size();
@@ -100,6 +101,14 @@ bool Renderer::init() {
         index_buffer_size += sizeof(unsigned int) * indices.size();
     }
 
+    //Create normal buffer
+    glGenBuffers(1, &normalBuffer);
+    glBindBuffer(GL_ARRAY_BUFFER, normalBuffer);
+    glBufferData(GL_ARRAY_BUFFER, attrib.normals.size() * sizeof(tinyobj::real_t),
+                 &attrib.normals[0], GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(NORMAL_INDEX);
+    glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
 
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/fragment.glsl";
