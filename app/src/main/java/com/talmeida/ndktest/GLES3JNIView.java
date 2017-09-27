@@ -18,6 +18,7 @@ class GLES3JNIView extends GLSurfaceView {
         setEGLConfigChooser(8, 8, 8, 0, 16, 0);
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
+        setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
     }
 
     private class Renderer implements GLSurfaceView.Renderer {
@@ -32,6 +33,7 @@ class GLES3JNIView extends GLSurfaceView {
 
         public void onDrawFrame(GL10 gl) {
             GLES3JNILib.step();
+
         }
 
     }
