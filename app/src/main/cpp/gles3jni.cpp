@@ -47,7 +47,6 @@ Java_com_talmeida_ndktest_GLES3JNILib_resize(JNIEnv *env, jobject obj, jint widt
 
 JNIEXPORT void JNICALL
 Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj) {
-    LOGV("render");
     renderer->render();
 }
 

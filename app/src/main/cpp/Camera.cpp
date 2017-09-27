@@ -9,7 +9,7 @@ Camera::Camera(float fov, float zPosition, float nearDistance, float farDistance
     glm::vec3 cameraPosition(0, 0, zPosition);
 
     viewMatrix = glm::lookAt(cameraPosition,
-                                       glm::vec3(0, 0, -1),
+                                       glm::vec3(0, 0, 0),
                                        glm::vec3(0, 1, 0));
 
 

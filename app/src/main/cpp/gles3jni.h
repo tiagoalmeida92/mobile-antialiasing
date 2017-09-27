@@ -46,7 +46,6 @@ private:
 
     Camera* camera;
 
-
 };
 
 extern Renderer *createRenderer();

@@ -2,11 +2,15 @@
 
 layout(location = 0) in vec4 position;
 layout(location = 1) in vec3 normal;
-layout(location = 4) uniform mat4 MVP;
 
-out vec3 ex_Color;
+uniform mat4 Model;
+uniform mat4 VP;
+
+out vec3 FragPos;
+out vec3 Normal;
 
 void main(void){
-    gl_Position = MVP * position;
-    ex_Color = normal.xyz;
+    FragPos = vec3(Model * position);
+    Normal = normal;
+    gl_Position = VP * vec4(FragPos, 1);
 }

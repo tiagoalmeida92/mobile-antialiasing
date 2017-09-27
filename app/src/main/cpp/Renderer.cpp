@@ -20,15 +20,19 @@ Renderer *createRenderer() {
 }
 
 void Renderer::render() {
+
     glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glUseProgram(mProgram);
 
     glm::mat4 modelMatrix = glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
-            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) * glm::scale(glm::vec3(2, 2, 2));
+            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) * glm::scale(glm::vec3(2.0f, 2.0f, 2.0f));
 
-    glUniformMatrix4fv(4, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix() * modelMatrix));
+    GLint location = glGetUniformLocation(mProgram, "Model"); //TODO
+    glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(modelMatrix));
+    GLint uniformLocation = glGetUniformLocation(mProgram, "VP"); //TODO
+    glUniformMatrix4fv(uniformLocation, 1, GL_FALSE, glm::value_ptr(camera->getViewProjectionMatrix()));
 
     int index_buffer_size = 0;
     for (size_t i = 0; i < shapes.size(); i++) {
@@ -63,11 +67,9 @@ bool Renderer::init() {
 
     std::string err;
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, objFile.c_str(), mtlFile.c_str());
-
     if (!err.empty()) { // `err` may contain warning message.
-        LOGE("%s", err.c_str());
+        LOGD("%s", err.c_str());
     }
-
     if (!ret) {
         exit(1);
     }
@@ -114,6 +116,9 @@ bool Renderer::init() {
     std::string fragmentShader = "shaders/fragment.glsl";
 
     mProgram = LoadShaders(vertexShader, fragmentShader);
+
+    checkGlError("Renderer::init");
+
     if (!mProgram)
         return false;
 
