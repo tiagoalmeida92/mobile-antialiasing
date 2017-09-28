@@ -19,6 +19,7 @@ static const int NORMAL_INDEX = 1;
 #include "utils/logger.h"
 #include "utils/myJNIHelper.h"
 #include "utils/tiny_obj_loader.h"
+#include "utils/myShader.h"
 #include "Camera.h"
 
 
@@ -46,6 +47,9 @@ private:
 
     Camera* camera;
 
+    void createBuffers(tinyobj::attrib_t param);
+
+    unsigned int numTriangles;
 };
 
 extern Renderer *createRenderer();

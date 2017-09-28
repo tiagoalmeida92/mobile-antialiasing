@@ -8,7 +8,7 @@
 class Camera {
 public:
     Camera(float fov = 45,
-           float zPosition = 8,
+           float zPosition = 5,
            float nearDistance = 1,
            float farDistance = 1000);
 
