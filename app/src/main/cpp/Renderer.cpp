@@ -25,9 +25,11 @@ void Renderer::render() {
 
     glUseProgram(mProgram);
 
-    glm::mat4 modelMatrix = glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
+    glm::mat4 modelMatrix =
+            glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
                             glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-                            glm::scale(glm::vec3(1.5f, 1.5f, 1.5f));
+                            glm::scale(glm::vec3(1.0f, 1.0f, 1.0f));
+
 
     GLint location = glGetUniformLocation(mProgram, "Model"); //TODO
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(modelMatrix));
@@ -35,14 +37,7 @@ void Renderer::render() {
     glUniformMatrix4fv(uniformLocation, 1, GL_FALSE,
                        glm::value_ptr(camera->getViewProjectionMatrix()));
 
-    //TODO
     glDrawArrays(GL_TRIANGLES, 0, numTriangles);
-//    int index_buffer_size = 0;
-//    for (size_t i = 0; i < shapes.size(); i++) {
-//        glDrawElements(GL_TRIANGLES, (GLsizei) shapes[i].mesh.indices.size(), GL_UNSIGNED_INT,
-//                       (void *) index_buffer_size);
-//        index_buffer_size += sizeof(unsigned int) * shapes[i].mesh.indices.size();
-//    }
 
     glUseProgram(0);
 
@@ -78,60 +73,6 @@ bool Renderer::init() {
     }
 
     createBuffers(attrib);
-
-    //Make room for vertices and normals
-/*    float *vb = (float *) malloc(sizeof(float) * attrib.vertices.size() * 2);
-//
-//
-//    //Buffer (VVVV NNNN) approach
-//    for (int i = 0; i < shapes.size(); i += 3) {
-//        shapes[i].mesh.indices[0].vertex_index
-//        vb[i] = attrib.vertices[i];
-//        vb[i + 1] = attrib.vertices[i + 1];
-//        vb[i + 2] = attrib.vertices[i + 2];
-//    }
-
-//    glGenBuffers(1, &vertexBuffer);
-//    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
-//    glBufferData(GL_ARRAY_BUFFER, attrib.vertices.size() * sizeof(tinyobj::real_t),
-//                 &attrib.vertices[0], GL_STATIC_DRAW);
-//
-//    glEnableVertexAttribArray(VERTEX_INDEX);
-//    glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, 0, (void *) 0);
-
-    //Create indices buffer
-//    glGenBuffers(1, &index_buffer);
-//    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer);
-//    int index_buffer_size = 0;
-//    for (size_t i = 0; i < shapes.size(); i++) {
-//        index_buffer_size += sizeof(unsigned int) * shapes[i].mesh.indices.size();
-//
-//    }
-//    glBufferData(GL_ELEMENT_ARRAY_BUFFER, index_buffer_size, NULL, GL_STATIC_DRAW);
-//    index_buffer_size = 0;
-//    for (size_t i = 0; i < shapes.size(); i++) {
-//        std::vector<int> vertexIndices;
-//        std::vector<tinyobj::index_t> indices = shapes[i].mesh.indices;
-//        for (int j = 0; j < indices.size(); ++j) {
-//            vertexIndices.push_back(indices[j].vertex_index);
-//
-//            //TODO
-//
-//
-//        }
-//        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, sizeof(unsigned int) * vertexIndices.size(),
-//                        &vertexIndices[0]);
-//        index_buffer_size += sizeof(unsigned int) * indices.size();
-//    }
-
-    //Create normal buffer
-//    glGenBuffers(1, &normalBuffer);
-//    glBindBuffer(GL_ARRAY_BUFFER, normalBuffer);
-//    glBufferData(GL_ARRAY_BUFFER, attrib.normals.size() * sizeof(tinyobj::real_t),
-//                 &attrib.normals[0], GL_STATIC_DRAW);
-//
-//    glEnableVertexAttribArray(NORMAL_INDEX);
-*/
 
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/fragment.glsl";

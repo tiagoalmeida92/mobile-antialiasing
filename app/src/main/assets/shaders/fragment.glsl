@@ -2,7 +2,7 @@
 
 const float Ka = 0.2;
 const vec3 lightColor = vec3(1, 1, 1);
-const vec3 lightPos = vec3(1.2f, 1.0f, 2.0f);
+const vec3 lightPos = vec3(1.2f, 3.0f, 5.0f);
 const vec3 objectColor = vec3(1.0f, 0.5f, 0.3f);
 
 struct Light {

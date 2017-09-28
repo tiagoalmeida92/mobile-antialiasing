@@ -11,6 +11,6 @@ out vec3 Normal;
 
 void main(void){
     FragPos = vec3(Model * position);
-    Normal = normal;
+    Normal = mat3(transpose(inverse(Model))) * normal;
     gl_Position = VP * vec4(FragPos, 1);
 }
