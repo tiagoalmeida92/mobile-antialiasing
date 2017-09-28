@@ -47,8 +47,11 @@ private:
     unsigned int numTriangles;
 
     glm::vec3 lightPos;
+    glm::vec3 lightColor;
+
     Shader* phongShader;
     Shader* lightPointShader;
+
 };
 
 extern Renderer *createRenderer();

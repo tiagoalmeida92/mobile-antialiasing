@@ -7,6 +7,7 @@ Renderer::Renderer()
 
     camera = new Camera(45, 5);
     lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
+    lightColor = glm::vec3(1.0f, 1.0f, 1.0f);
 }
 
 Renderer *createRenderer() {
@@ -35,6 +36,8 @@ void Renderer::render() {
     phongShader->setMat4("VP", camera->getViewProjectionMatrix());
     phongShader->setVec3("viewPos", camera->getPosition());
     phongShader->setVec3("lightPos", lightPos);
+    phongShader->setVec3("lightColor", lightColor);
+    phongShader->setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
 
     glDrawArrays(GL_TRIANGLES, 0, numTriangles);
 
