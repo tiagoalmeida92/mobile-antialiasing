@@ -6,7 +6,7 @@ Camera::Camera(float fov, float zPosition, float nearDistance, float farDistance
     this->nearDistance = nearDistance;
     this->farDistance = farDistance;
 
-    glm::vec3 cameraPosition(0, 0, zPosition);
+    this->cameraPosition = glm::vec3(0, 0, zPosition);
 
     viewMatrix = glm::lookAt(cameraPosition,
                                        glm::vec3(0, 0, 0),
@@ -28,4 +28,9 @@ void Camera::setAspectRatio(float value) {
 
 glm::mat4 Camera::getViewProjectionMatrix() {
     return viewProjectionMatrix;
+}
+
+glm::vec3 & Camera::getPosition() {
+    return cameraPosition;
+
 }

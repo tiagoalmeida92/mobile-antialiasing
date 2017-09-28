@@ -16,12 +16,39 @@
 
 #ifndef MY_SHADER_H
 #define MY_SHADER_H
+
 #include <string>
 
 #include <GLES3/gl3.h>
+#include "myJNIHelper.h"
+#include "../glm/gtc/type_ptr.hpp"
+#include "../glm/vec3.hpp"
+#include "../glm/detail/type_mat.hpp"
+#include "../glm/detail/type_mat4x4.hpp"
+
+
+class Shader {
+public:
+    unsigned int ID;
+
+    Shader(std::string vertexShaderFilename,
+           std::string fragmentShaderFilename);
+
+
+    void use();
+
+    void setFloat(const std::string &name, float value);
+
+    void setMat4(const std::string &name, glm::mat4 mat);
+
+    void setVec3(const std::string &name, glm::vec3);
+};
+
 
 GLuint LoadShaders(std::string vertexShaderCode, std::string fragmentShaderCode);
+
 GLuint GetAttributeLocation(GLuint programID, std::string variableName);
+
 GLint GetUniformLocation(GLuint programID, std::string uniformName);
 
 #endif //MY_SHADER_H

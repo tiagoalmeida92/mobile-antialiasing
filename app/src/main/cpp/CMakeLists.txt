@@ -20,13 +20,14 @@ add_library( # Sets the name of the library.
              SHARED
 
              # Provides a relative path to your source file(s).
-              gles3jni.cpp
+              NativeActivity.cpp
               Renderer.cpp
               Camera.cpp
               utils/opengl.cpp
               utils/myJNIHelper.cpp
               utils/misc.cpp
               utils/myShader.cpp
+
              )
 
 # Searches for a specified prebuilt library and stores the path as a

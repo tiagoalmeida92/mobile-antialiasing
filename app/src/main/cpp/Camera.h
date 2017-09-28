@@ -16,6 +16,8 @@ public:
 
     glm::mat4 getViewProjectionMatrix();
 
+    glm::vec3 & getPosition();
+
 private:
     float fov;
     float nearDistance, farDistance;
@@ -24,6 +26,7 @@ private:
     glm::mat4 viewMatrix;
     glm::mat4 viewProjectionMatrix;
 
+    glm::vec3 cameraPosition;
 };
 
 

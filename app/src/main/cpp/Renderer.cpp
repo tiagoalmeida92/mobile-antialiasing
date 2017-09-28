@@ -1,12 +1,12 @@
 #define TINYOBJLOADER_IMPLEMENTATION // define this in only *one* .cc
 
-#include "gles3jni.h"
+#include "Renderer.h"
 
 Renderer::Renderer()
-        : mEglContext(eglGetCurrentContext()),
-          mProgram(0) {
+        : mEglContext(eglGetCurrentContext()) {
 
-    camera = new Camera();
+    camera = new Camera(45, 5);
+    lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
 }
 
 Renderer *createRenderer() {
@@ -23,19 +23,30 @@ void Renderer::render() {
     glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    glUseProgram(mProgram);
+    phongShader->use();
 
-    glm::mat4 modelMatrix =
-            glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
-                            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-                            glm::scale(glm::vec3(1.0f, 1.0f, 1.0f));
+    glm::mat4 modelMatrix
+            = glm::translate(glm::vec3(0.1f, 0.1f, 0.1f)) *
+              glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
+              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              glm::scale(glm::vec3(0.5f, 0.5f, 0.5f));
+
+    phongShader->setMat4("Model", modelMatrix);
+    phongShader->setMat4("VP", camera->getViewProjectionMatrix());
+    phongShader->setVec3("viewPos", camera->getPosition());
+    phongShader->setVec3("lightPos", lightPos);
+
+    glDrawArrays(GL_TRIANGLES, 0, numTriangles);
 
 
-    GLint location = glGetUniformLocation(mProgram, "Model"); //TODO
-    glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(modelMatrix));
-    GLint uniformLocation = glGetUniformLocation(mProgram, "VP"); //TODO
-    glUniformMatrix4fv(uniformLocation, 1, GL_FALSE,
-                       glm::value_ptr(camera->getViewProjectionMatrix()));
+    lightPointShader->use();
+
+    glm::mat4 lightModelMatrix
+            = glm::translate(lightPos)
+              * glm::scale(glm::vec3(0.2));
+
+    phongShader->setMat4("Model", lightModelMatrix);
+    phongShader->setMat4("VP", camera->getViewProjectionMatrix());
 
     glDrawArrays(GL_TRIANGLES, 0, numTriangles);
 
@@ -77,12 +88,10 @@ bool Renderer::init() {
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/fragment.glsl";
 
-    mProgram = LoadShaders(vertexShader, fragmentShader);
+    phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
+    lightPointShader = new Shader(vertexShader, "shaders/whiteObject.glsl");
 
     checkGlError("Renderer::init");
-
-    if (!mProgram)
-        return false;
 
     return true;
 }
@@ -127,8 +136,12 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
                 tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
                 tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
-                buffer.push_back(vx); buffer.push_back(vy); buffer.push_back(vz);
-                buffer.push_back(nx); buffer.push_back(ny); buffer.push_back(nz);
+                buffer.push_back(vx);
+                buffer.push_back(vy);
+                buffer.push_back(vz);
+                buffer.push_back(nx);
+                buffer.push_back(ny);
+                buffer.push_back(nz);
             }
 
             index_offset += fv;
@@ -143,10 +156,11 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
     glBufferData(GL_ARRAY_BUFFER, buffer.size() * sizeof(float),
                  &buffer[0], GL_STATIC_DRAW);
 
-    glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+    glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *) 0);
     glEnableVertexAttribArray(VERTEX_INDEX);
     // normal attribute
-    glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+    glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
+                          (void *) (3 * sizeof(float)));
     glEnableVertexAttribArray(NORMAL_INDEX);
 
 

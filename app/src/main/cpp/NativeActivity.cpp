@@ -1,5 +1,6 @@
 
-#include "gles3jni.h"
+#include "NativeActivity.h"
+#include "Renderer.h"
 
 static Renderer *renderer = NULL;
 MyJNIHelper *gHelperObject = NULL;

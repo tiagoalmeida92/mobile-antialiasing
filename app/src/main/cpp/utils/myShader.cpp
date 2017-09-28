@@ -15,10 +15,33 @@
  */
 
 #include "myShader.h"
-#include "myJNIHelper.h"
-#include "logger.h"
+
 #include <iostream>
 #include <fstream>
+
+Shader::Shader(std::string vertexShaderFilename, std::string fragmentShaderFilename) {
+    ID = LoadShaders(vertexShaderFilename, fragmentShaderFilename);
+}
+
+void Shader::use(){
+    glUseProgram(ID);
+}
+
+void Shader::setVec3(const std::string &name, glm::vec3 vec)
+{
+    glUniform3f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z);
+}
+
+void Shader::setMat4(const std::string &name, glm::mat4 mat)
+{
+    glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
+}
+
+void Shader::setFloat(const std::string &name, float value)
+{
+    glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
+}
+
 
 /**
  * Read the shader code from assets
@@ -167,29 +190,3 @@ GLuint LoadShaders(std::string vertexShaderFilename,
     return programID;
 }
 
-/*
- * get the attribute location of an input variable in a shader
- */
-GLuint GetAttributeLocation(GLuint programID, std::string variableName) {
-
-    GLint loc = glGetAttribLocation(programID, variableName.c_str());
-    if (loc == -1) {
-        LOGD("Error in getting attribute: %s", variableName.c_str());
-        return (0);
-    } else {
-        return ((GLuint) loc);
-    }
-}
-
-/*
- * get the location of a uniform variable in a shader
- */
-GLint GetUniformLocation(GLuint programID, std::string uniformName) {
-
-    GLint loc = glGetUniformLocation(programID, uniformName.c_str());
-    if (loc == -1) {
-        LOGD("error in uniform: %s", uniformName.c_str());
-    } else {
-        return loc;
-    }
-}

@@ -1,5 +1,5 @@
-#ifndef NDKTEST_GLES3JNI_H
-#define NDKTEST_GLES3JNI_H
+#ifndef NDK_OPENGL3_RENDERER_H
+#define NDK_OPENGL3_RENDERER_H
 
 static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
@@ -12,8 +12,6 @@ static const int NORMAL_INDEX = 1;
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/gtx/transform.hpp"
-#include "glm/gtc/type_ptr.inl"
-
 
 #include "utils/opengl.h"
 #include "utils/logger.h"
@@ -34,12 +32,9 @@ public:
 private:
 
     const EGLContext mEglContext;
-    GLuint mProgram;
 
     //Buffers
     GLuint vertexBuffer;
-    GLuint index_buffer;
-    GLuint normalBuffer;
 
     //Obj loading
     std::vector<tinyobj::shape_t> shapes;
@@ -50,10 +45,12 @@ private:
     void createBuffers(tinyobj::attrib_t param);
 
     unsigned int numTriangles;
+
+    glm::vec3 lightPos;
+    Shader* phongShader;
+    Shader* lightPointShader;
 };
 
 extern Renderer *createRenderer();
-extern MyJNIHelper* jniHelper;
 
-
-#endif //NDKTEST_GLES3JNI_H
+#endif //NDK_OPENGL3_RENDERER_H
