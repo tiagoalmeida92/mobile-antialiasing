@@ -16,10 +16,9 @@ static const int NORMAL_INDEX = 1;
 #include "utils/opengl.h"
 #include "utils/logger.h"
 #include "utils/myJNIHelper.h"
-#include "utils/tiny_obj_loader.h"
 #include "utils/myShader.h"
+#include "utils/tiny_obj_loader.h"
 #include "Camera.h"
-
 
 class Renderer {
 public:
@@ -47,11 +46,11 @@ private:
     unsigned int numTriangles;
 
     glm::vec3 lightPos;
-    glm::vec3 lightColor;
 
     Shader* phongShader;
     Shader* lightPointShader;
 
+    void setMaterial(tinyobj::material_t &param);
 };
 
 extern Renderer *createRenderer();

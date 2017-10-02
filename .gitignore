@@ -7,3 +7,5 @@
 /build
 /captures
 .externalNativeBuild
+app/src/main/assets/meshes/bike_poly.obj
+app/src/main/assets/meshes/bike_poly.mtl
