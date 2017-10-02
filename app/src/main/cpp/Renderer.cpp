@@ -5,7 +5,7 @@
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {
 
-    camera = new Camera(45, 5);
+    camera = new Camera(45, 5, 0.1f, 100);
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
     lightColor = glm::vec3(1.0f, 1.0f, 1.0f);
 }
@@ -35,12 +35,18 @@ void Renderer::render() {
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("VP", camera->getViewProjectionMatrix());
     phongShader->setVec3("viewPos", camera->getPosition());
-    phongShader->setVec3("lightPos", lightPos);
-    phongShader->setVec3("lightColor", lightColor);
-    phongShader->setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+
+    phongShader->setVec3("light.position", lightPos);
+    phongShader->setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
+    phongShader->setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f));
+    phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+
+    phongShader->setVec3("material.ambient", glm::vec3(1.0f, 0.5f, 0.31f));
+    phongShader->setVec3("material.diffuse", glm::vec3(1.0f, 0.5f, 0.31f));
+    phongShader->setVec3("material.specular", glm::vec3(0.5f, 0.5f, 0.5f));
+    phongShader->setFloat("material.shininess", 32.0f);
 
     glDrawArrays(GL_TRIANGLES, 0, numTriangles);
-
 
     lightPointShader->use();
 

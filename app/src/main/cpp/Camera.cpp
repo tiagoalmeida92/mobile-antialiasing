@@ -18,7 +18,7 @@ Camera::Camera(float fov, float zPosition, float nearDistance, float farDistance
 void Camera::setAspectRatio(float value) {
 
     aspectRatio = value;
-    glm::mat4 projectionMat = glm::perspective(fov * float(M_PI / 180),
+    glm::mat4 projectionMat = glm::perspective(glm::radians(fov),
                                                aspectRatio,
                                                nearDistance,
                                                farDistance);
