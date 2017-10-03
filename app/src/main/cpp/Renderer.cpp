@@ -2,7 +2,7 @@
 
 #include "Renderer.h"
 
-const std::string OBJ_FILE = "cube";
+const std::string OBJ_FILE = "bike_poly";
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {
@@ -28,9 +28,10 @@ void Renderer::render() {
     phongShader->use();
 
     glm::mat4 modelMatrix
-            = glm::rotate(glm::radians(30.0f), glm::vec3(1, 0, 0)) *
-              glm::rotate(glm::radians(-35.0f), glm::vec3(0, 1, 0)) *
-              glm::scale(glm::vec3(0.5f, 0.5f, 0.5f));
+            =   glm::translate(glm::vec3(0.0f, -0.5f, 0.0f)) *
+                glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
+                glm::rotate(glm::radians(80.0f), glm::vec3(0, 1, 0)) *
+                glm::scale(glm::vec3(1.2f, 1.2f, 1.2f));
 
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("VP", camera->getViewProjectionMatrix());
@@ -42,14 +43,22 @@ void Renderer::render() {
     phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
     int pos = 0;
-    for (int i = 0; i < shapes.size(); ++i) {
-        for (int j = 0; j < shapes[i].mesh.material_ids.size(); ++j) {
-            int matId = shapes[i].mesh.material_ids[j];
-            setMaterial(materials[matId]);
-            glDrawArrays(GL_TRIANGLES, pos, 3);
-            pos += 3;
-        }
+    for (int id = 0; id < materialVertices.size(); ++id) {
+        MaterialVertices mv = materialVertices[id];
+        setMaterial(materials[mv.material_id]);
+
+        glDrawArrays(GL_TRIANGLES, pos, mv.num_vertices);
+        pos += mv.num_vertices;
     }
+
+//    for (int i = 0; i < shapes.size(); ++i) {
+//        for (int j = 0; j < shapes[i].mesh.material_ids.size(); ++j) {
+//            int matId = shapes[i].mesh.material_ids[j];
+//            setMaterial(materials[matId]);
+//            glDrawArrays(GL_TRIANGLES, pos, 3);
+//            pos += 3;
+//        }
+//    }
 
     lightPointShader->use();
 
@@ -132,11 +141,22 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
     std::vector<float> buffer; //TODO float[] more performance
     // Loop over shapes
+    int materialId = 0;
+    unsigned int last_index_offset = 0;
     for (size_t s = 0; s < shapes.size(); s++) {
         // Loop over faces(polygon)
         size_t index_offset = 0;
         for (size_t f = 0; f < shapes[s].mesh.num_face_vertices.size(); f++) {
             int fv = shapes[s].mesh.num_face_vertices[f];
+
+            // per-face material
+            if(materialId != shapes[s].mesh.material_ids[f]){
+                MaterialVertices mv = {materialId, index_offset - last_index_offset};
+                materialVertices.push_back(mv);
+                materialId = shapes[s].mesh.material_ids[f];
+                last_index_offset = index_offset;
+            }
+
 
             // Loop over vertices in the face.
             for (size_t v = 0; v < fv; v++) {
@@ -157,9 +177,6 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
             }
 
             index_offset += fv;
-
-            // per-face material
-            int materialId = shapes[s].mesh.material_ids[f];
         }
     }
 
