@@ -7,8 +7,7 @@ import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 class GLES3JNIView extends GLSurfaceView {
-    private static final String TAG = "GLES3JNI";
-    private static final boolean DEBUG = true;
+
     private final Context mContext;
 
     public GLES3JNIView(Context context) {

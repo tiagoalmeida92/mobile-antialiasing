@@ -51,7 +51,6 @@ private:
     glm::vec3 lightPos;
 
     Shader* phongShader;
-    Shader* lightPointShader;
 
     void setMaterial(tinyobj::material_t &param);
 };

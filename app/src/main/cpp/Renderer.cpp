@@ -22,6 +22,8 @@ Renderer *createRenderer() {
 
 void Renderer::render() {
 
+    LOGD("Render begin...");
+
     glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -29,8 +31,8 @@ void Renderer::render() {
 
     glm::mat4 modelMatrix
             =   glm::translate(glm::vec3(0.0f, -0.5f, 0.0f)) *
-                glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
-                glm::rotate(glm::radians(80.0f), glm::vec3(0, 1, 0)) *
+                glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+                glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
                 glm::scale(glm::vec3(1.2f, 1.2f, 1.2f));
 
     phongShader->setMat4("Model", modelMatrix);
@@ -39,7 +41,7 @@ void Renderer::render() {
 
     phongShader->setVec3("light.position", lightPos);
     phongShader->setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
-    phongShader->setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f));
+    phongShader->setVec3("light.diffuse",  glm::vec3(1.0f, 1.0f, 1.0f));
     phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
     int pos = 0;
@@ -51,29 +53,11 @@ void Renderer::render() {
         pos += mv.num_vertices;
     }
 
-//    for (int i = 0; i < shapes.size(); ++i) {
-//        for (int j = 0; j < shapes[i].mesh.material_ids.size(); ++j) {
-//            int matId = shapes[i].mesh.material_ids[j];
-//            setMaterial(materials[matId]);
-//            glDrawArrays(GL_TRIANGLES, pos, 3);
-//            pos += 3;
-//        }
-//    }
-
-    lightPointShader->use();
-
-    glm::mat4 lightModelMatrix
-            = glm::translate(lightPos)
-              * glm::scale(glm::vec3(0.2));
-
-    lightPointShader->setMat4("Model", lightModelMatrix);
-    lightPointShader->setMat4("VP", camera->getViewProjectionMatrix());
-
-    glDrawArrays(GL_TRIANGLES, 0, numTriangles);
-
     glUseProgram(0);
 
     checkGlError("Renderer::render");
+
+    LOGD("Render end");
 }
 
 bool Renderer::init() {
@@ -98,7 +82,7 @@ bool Renderer::init() {
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, objFile.c_str(),
                                 mtlFile.c_str());
     if (!err.empty()) { // `err` may contain warning message.
-        LOGD("%s", err.c_str());
+        LOGE("%s", err.c_str());
     }
     if (!ret) {
         exit(1);
@@ -110,7 +94,6 @@ bool Renderer::init() {
     std::string fragmentShader = "shaders/fragment.glsl";
 
     phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
-    lightPointShader = new Shader(vertexShader, "shaders/whiteObject.glsl");
 
     checkGlError("Renderer::init");
 
