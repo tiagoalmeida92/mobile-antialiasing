@@ -30,10 +30,10 @@ void Renderer::render() {
     phongShader->use();
 
     glm::mat4 modelMatrix
-            =   glm::translate(glm::vec3(0.0f, -0.5f, 0.0f)) *
+            =   glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
                 glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
                 glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-                glm::scale(glm::vec3(1.2f, 1.2f, 1.2f));
+                glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
 
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("VP", camera->getViewProjectionMatrix());
