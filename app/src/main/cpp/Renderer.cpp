@@ -36,6 +36,7 @@ void Renderer::render() {
                 glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
 
     phongShader->setMat4("Model", modelMatrix);
+    phongShader->setMat3("NormalMatrix", glm::transpose(glm::inverse(modelMatrix)));
     phongShader->setMat4("VP", camera->getViewProjectionMatrix());
     phongShader->setVec3("viewPos", camera->getPosition());
 
