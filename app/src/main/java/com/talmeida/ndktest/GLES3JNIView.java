@@ -10,7 +10,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 class GLES3JNIView extends GLSurfaceView {
 
-    private static final boolean MSAA = true;
+    private static final boolean MSAA = false;
 
     private final Context mContext;
 

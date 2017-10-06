@@ -13,7 +13,9 @@ import android.util.Log;
 // your app -- measure performance carefully and decide if the vastly
 // improved visual quality is worth the cost.
 public class MultisampleConfigChooser implements GLSurfaceView.EGLConfigChooser {
-    static private final String kTag = "GDC11";
+    static private final String TAG = "GDC11";
+    static private final int SAMPLES = 4;
+
     @Override
     public EGLConfig chooseConfig(EGL10 egl, EGLDisplay display) {
         mValue = new int[1];
@@ -27,7 +29,7 @@ public class MultisampleConfigChooser implements GLSurfaceView.EGLConfigChooser 
                 // Requires that setEGLContextClientVersion(2) is called on the view.
                 EGL10.EGL_RENDERABLE_TYPE, 4 /* EGL_OPENGL_ES2_BIT */,
                 EGL10.EGL_SAMPLE_BUFFERS, 1 /* true */,
-                EGL10.EGL_SAMPLES, 4, //MSAA samples
+                EGL10.EGL_SAMPLES, SAMPLES, //MSAA samples
                 EGL10.EGL_NONE
         };
 
@@ -106,7 +108,7 @@ public class MultisampleConfigChooser implements GLSurfaceView.EGLConfigChooser 
             }
         }
         if (index == -1) {
-            Log.w(kTag, "Did not find sane config, using first");
+            Log.w(TAG, "Did not find sane config, using first");
         }
         EGLConfig config = configs.length > 0 ? configs[index] : null;
         if (config == null) {
