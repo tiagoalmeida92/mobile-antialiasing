@@ -23,6 +23,7 @@ add_library( # Sets the name of the library.
               NativeActivity.cpp
               Renderer.cpp
               Camera.cpp
+              Antialiasing.cpp
               utils/opengl.cpp
               utils/myJNIHelper.cpp
               utils/misc.cpp

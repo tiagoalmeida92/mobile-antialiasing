@@ -2,13 +2,14 @@
 
 #include "Renderer.h"
 
-const std::string OBJ_FILE = "bike_poly";
+const std::string OBJ_FILE = "cube";
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {
 
     camera = new Camera(45, 5, 0.1f, 100);
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
+    antialiasing = new Antialiasing(1920, 1080);
 }
 
 Renderer *createRenderer() {
@@ -24,41 +25,64 @@ void Renderer::render() {
 
     LOGD("Render begin...");
 
+    // first pass
+    antialiasing->bind();
+
     glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glEnable(GL_DEPTH_TEST);
 
+    glBindVertexArray(0); //default TODO we should create explicitly
     phongShader->use();
 
-    glm::mat4 modelMatrix
-            =   glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
-                glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-                glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-                glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
+    draw();
 
-    phongShader->setMat4("Model", modelMatrix);
-    phongShader->setMat3("NormalMatrix", glm::transpose(glm::inverse(modelMatrix)));
-    phongShader->setMat4("VP", camera->getViewProjectionMatrix());
-    phongShader->setVec3("viewPos", camera->getPosition());
+    antialiasing->unbind();
 
-    phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
-    phongShader->setVec3("light.diffuse",  glm::vec3(1.0f, 1.0f, 1.0f));
-    phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+    glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
 
-    int pos = 0;
-    for (int id = 0; id < materialVertices.size(); ++id) {
-        MaterialVertices mv = materialVertices[id];
-        setMaterial(materials[mv.material_id]);
+    glBindVertexArray(quadVAO);
+    screenShader->use();
+    glActiveTexture(GL_TEXTURE0);
+    screenShader->setInt("screenTexture", 0);
+    glBindTexture(GL_TEXTURE_2D, antialiasing->getTextureId());
 
-        glDrawArrays(GL_TRIANGLES, pos, mv.num_vertices);
-        pos += mv.num_vertices;
-    }
+    glDrawArrays(GL_TRIANGLES, 0, 6);
 
     glUseProgram(0);
 
     checkGlError("Renderer::render");
 
     LOGD("Render end");
+}
+
+void Renderer::draw() {
+    glm::mat4 modelMatrix
+            = translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
+              rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+              rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              scale(glm::vec3(2.2f, 2.2f, 2.2f));
+
+    phongShader->setMat4("Model", modelMatrix);
+    phongShader->setMat3("NormalMatrix", transpose(inverse(modelMatrix)));
+    phongShader->setMat4("VP", camera->getViewProjectionMatrix());
+    phongShader->setVec3("viewPos", camera->getPosition());
+
+    phongShader->setVec3("light.position", lightPos);
+    phongShader->setVec3("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
+    phongShader->setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
+    phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+
+    int pos = 0;
+    for (int i = 0; i < materialVertices.size(); ++i) {
+        MaterialVertices mv = materialVertices[i];
+        setMaterial(materials[mv.material_id]);
+
+        glDrawArrays(GL_TRIANGLES, pos, mv.num_vertices);
+        pos += mv.num_vertices;
+    }
 }
 
 bool Renderer::init() {
@@ -92,9 +116,11 @@ bool Renderer::init() {
     createBuffers(attrib);
 
     std::string vertexShader = "shaders/vertex.glsl";
-    std::string fragmentShader = "shaders/fragment.glsl";
+    std::string fragmentShader = "shaders/phong.glsl";
 
     phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
+
+    screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/screen_fragment.glsl");
 
     checkGlError("Renderer::init");
 
@@ -125,7 +151,7 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
     std::vector<float> buffer; //TODO float[] more performance
     // Loop over shapes
-    int materialId = 0;
+    int materialId = -1;
     unsigned int last_index_offset = 0;
     for (size_t s = 0; s < shapes.size(); s++) {
         // Loop over faces(polygon)
@@ -134,7 +160,7 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
             int fv = shapes[s].mesh.num_face_vertices[f];
 
             // per-face material
-            if(materialId != shapes[s].mesh.material_ids[f]){
+            if (materialId != shapes[s].mesh.material_ids[f]) {
                 MaterialVertices mv = {materialId, index_offset - last_index_offset};
                 materialVertices.push_back(mv);
                 materialId = shapes[s].mesh.material_ids[f];
@@ -162,7 +188,11 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
             index_offset += fv;
         }
+        //TODO may cause problems in models with more than 1 shape
+        MaterialVertices mv = {materialId, index_offset - last_index_offset};
+        materialVertices.push_back(mv);
     }
+
 
     glGenBuffers(1, &vertexBuffer);
     glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
@@ -176,9 +206,33 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                           (void *) (3 * sizeof(float)));
     glEnableVertexAttribArray(NORMAL_INDEX);
 
-
     numTriangles = buffer.size() / 6;
     LOGD("%d triangles", numTriangles);
+
+    //plane vertex buffer when using FBOS
+
+    float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
+            // positions   // texCoords
+            -1.0f, 1.0f, 0.0f, 1.0f,
+            -1.0f, -1.0f, 0.0f, 0.0f,
+            1.0f, -1.0f, 1.0f, 0.0f,
+
+            -1.0f, 1.0f, 0.0f, 1.0f,
+            1.0f, -1.0f, 1.0f, 0.0f,
+            1.0f, 1.0f, 1.0f, 1.0f
+    };
+
+    glGenVertexArrays(1, &quadVAO);
+    glGenBuffers(1, &quadVBO);
+    glBindVertexArray(quadVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *) 0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                          (void *) (2 * sizeof(float)));
+
 
 }
 

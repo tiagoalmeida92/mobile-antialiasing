@@ -19,6 +19,7 @@ static const int NORMAL_INDEX = 1;
 #include "utils/myShader.h"
 #include "utils/tiny_obj_loader.h"
 #include "Camera.h"
+#include "Antialiasing.h"
 
 struct MaterialVertices;
 
@@ -53,6 +54,16 @@ private:
     Shader* phongShader;
 
     void setMaterial(tinyobj::material_t &param);
+
+    void setUniformVariables() const;
+
+    Antialiasing *antialiasing;
+    Shader *screenShader;
+
+    void draw();
+
+    GLuint quadVAO;
+    GLuint quadVBO;
 };
 
 struct MaterialVertices {
