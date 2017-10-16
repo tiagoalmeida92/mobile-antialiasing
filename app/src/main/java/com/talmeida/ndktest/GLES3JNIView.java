@@ -1,6 +1,7 @@
 package com.talmeida.ndktest;
 
 import android.content.Context;
+import android.opengl.GLES10;
 import android.opengl.GLSurfaceView;
 
 import javax.microedition.khronos.egl.EGL10;
@@ -40,7 +41,6 @@ class GLES3JNIView extends GLSurfaceView {
 
         public void onDrawFrame(GL10 gl) {
             GLES3JNILib.step();
-
         }
 
     }

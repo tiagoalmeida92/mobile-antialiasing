@@ -55,8 +55,6 @@ private:
 
     void setMaterial(tinyobj::material_t &param);
 
-    void setUniformVariables() const;
-
     Antialiasing *antialiasing;
     Shader *screenShader;
 
@@ -64,6 +62,8 @@ private:
 
     GLuint quadVAO;
     GLuint quadVBO;
+    int width;
+    int height;
 };
 
 struct MaterialVertices {

@@ -14,6 +14,8 @@ public class MainActivity extends AppCompatActivity {
 
         mView = new GLES3JNIView(getApplication());
         setContentView(mView);
+
+
     }
 
     @Override protected void onPause() {

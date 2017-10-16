@@ -6,12 +6,9 @@
 class Antialiasing {
 
 
-    void init(unsigned int width, unsigned int height);
-
     GLuint fbo;
 
 public:
-    Antialiasing(unsigned int width, unsigned int height);
 
     void bind();
 
@@ -22,6 +19,19 @@ public:
     GLuint getTextureId();
 
     GLuint texture;
+
+    void init(unsigned int width, unsigned int height);
+
+    unsigned int samples;
+    GLsizei aaWidth;
+    GLsizei aaHeight;
+
+    unsigned int originalWidth;
+    unsigned int originalHeight;
+
+    Antialiasing(unsigned int samples);
+
+    int getSamples();
 };
 
 

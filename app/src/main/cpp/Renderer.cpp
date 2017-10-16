@@ -9,7 +9,7 @@ Renderer::Renderer()
 
     camera = new Camera(45, 5, 0.1f, 100);
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
-    antialiasing = new Antialiasing(1920, 1080);
+    antialiasing = new Antialiasing(4);
 }
 
 Renderer *createRenderer() {
@@ -46,6 +46,7 @@ void Renderer::render() {
     glBindVertexArray(quadVAO);
     screenShader->use();
     glActiveTexture(GL_TEXTURE0);
+    screenShader->setFloat("aaSamples", antialiasing->getSamples());
     screenShader->setInt("screenTexture", 0);
     glBindTexture(GL_TEXTURE_2D, antialiasing->getTextureId());
 
@@ -142,6 +143,9 @@ Renderer::~Renderer() {
 
 void Renderer::resize(int w, int h) {
     glViewport(0, 0, w, h);
+    width = w;
+    height = h;
+    antialiasing->init(w, h);
     camera->setAspectRatio(((float) w / h));
 }
 

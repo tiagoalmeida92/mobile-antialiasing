@@ -1,11 +1,20 @@
 
+#include <cmath>
 #include "Antialiasing.h"
 
-Antialiasing::Antialiasing(unsigned int width, unsigned int height){
-    init(width, height);
+Antialiasing::Antialiasing(unsigned int samples) {
+    this->samples = samples;
 }
 
 void Antialiasing::init(unsigned int width, unsigned int height) {
+
+    this->originalWidth = width;
+    this->originalHeight = height;
+    LOGD("Original resolution %d x %d", width, height);
+    this->aaWidth = (GLsizei) (width * sqrt(samples));
+    this->aaHeight = (GLsizei) (height * sqrt(samples));
+    LOGD("Super sampled resolution %d x %d", aaWidth, aaHeight);
+
     glGenFramebuffers(1, &fbo);
 
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -13,7 +22,8 @@ void Antialiasing::init(unsigned int width, unsigned int height) {
 
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, aaWidth, aaHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
@@ -25,28 +35,33 @@ void Antialiasing::init(unsigned int width, unsigned int height) {
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
 
 
-    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         LOGD("ERROR::FRAMEBUFFER:: Framebuffer is not complete!");
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 
-
 }
 
-void Antialiasing::bind(){
+void Antialiasing::bind() {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glViewport(0, 0, aaWidth, aaHeight);
 }
 
 
-void Antialiasing::unbind(){
+void Antialiasing::unbind() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, originalWidth, originalHeight);
 }
 
-void Antialiasing::destroy(){
+void Antialiasing::destroy() {
     //glDeleteFramebuffers(1, &fbo); TODO
 }
 
 GLuint Antialiasing::getTextureId() {
     return texture;
+}
+
+int Antialiasing::getSamples() {
+    return samples;
 }
