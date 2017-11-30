@@ -28,7 +28,7 @@ android {
     productFlavors {
         arm {
             ndk {
-                abiFilter "armeabi-v7a"
+                //abiFilter "armeabi-v7a"
             }
         }
     }
