@@ -2,7 +2,8 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 26
-    buildToolsVersion "26.0.0"
+    buildToolsVersion '26.0.2'
+    flavorDimensions "default"
     defaultConfig {
         applicationId "com.talmeida.ndktest"
         minSdkVersion 21
@@ -28,7 +29,12 @@ android {
     productFlavors {
         arm {
             ndk {
-                //abiFilter "armeabi-v7a"
+                abiFilter "armeabi-v7a"
+            }
+        }
+        x86 {
+            ndk {
+                abiFilter "x86"
             }
         }
     }
