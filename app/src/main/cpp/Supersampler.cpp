@@ -1,12 +1,12 @@
 
 #include <cmath>
-#include "Antialiasing.h"
+#include "Supersampler.h"
 
-Antialiasing::Antialiasing(unsigned int samples) {
+Supersampler::Supersampler(unsigned int samples) {
     this->samples = samples;
 }
 
-void Antialiasing::init(unsigned int width, unsigned int height) {
+void Supersampler::init(unsigned int width, unsigned int height) {
 
     this->originalWidth = width;
     this->originalHeight = height;
@@ -43,25 +43,25 @@ void Antialiasing::init(unsigned int width, unsigned int height) {
 
 }
 
-void Antialiasing::bind() {
+void Supersampler::bind() {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     glViewport(0, 0, aaWidth, aaHeight);
 }
 
 
-void Antialiasing::unbind() {
+void Supersampler::unbind() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, originalWidth, originalHeight);
 }
 
-void Antialiasing::destroy() {
-    //glDeleteFramebuffers(1, &fbo); TODO
+void Supersampler::destroy() {
+    glDeleteFramebuffers(1, &fbo);
 }
 
-GLuint Antialiasing::getTextureId() {
+GLuint Supersampler::getTextureId() {
     return texture;
 }
 
-int Antialiasing::getSamples() {
+int Supersampler::getSamples() {
     return samples;
 }

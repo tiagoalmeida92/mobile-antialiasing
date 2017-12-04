@@ -2,14 +2,14 @@
 
 #include "Renderer.h"
 
-const std::string OBJ_FILE = "cube";
+const std::string OBJ_FILE = "cage";
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {
-
-    camera = new Camera(45, 5, 0.1f, 100);
+    background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
+    camera = new Camera(45, 5, 1.0f, 1000);
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
-    antialiasing = new Antialiasing(4);
+    antialiasing = new Supersampler(1);
 }
 
 Renderer *createRenderer() {
@@ -28,7 +28,7 @@ void Renderer::render() {
     // first pass
     antialiasing->bind();
 
-    glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
+    glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
 
@@ -41,7 +41,7 @@ void Renderer::render() {
 
 
     //Second pass
-    glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
+    glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
 
@@ -63,10 +63,10 @@ void Renderer::render() {
 
 void Renderer::draw() {
     glm::mat4 modelMatrix
-            = translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
-              rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-              rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-              scale(glm::vec3(2.2f, 2.2f, 2.2f));
+            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
+              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
+              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
+              scale(glm::vec3(.05f, .05f, .05f));
 
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat3("NormalMatrix", transpose(inverse(modelMatrix)));
@@ -89,13 +89,9 @@ void Renderer::draw() {
 }
 
 bool Renderer::init() {
-
-    // Enable depth test
-    glEnable(GL_DEPTH_TEST);
-    // Accept fragment if it closer to the camera than the former one
-    glDepthFunc(GL_LESS);
-    // Cull triangles which normal is not towards the camera
-    glEnable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST); // Enable depth test
+    glDepthFunc(GL_LESS); // Accept fragment if it closer to the camera than the former one
+    glEnable(GL_CULL_FACE); // Cull triangles which normal is not towards the camera
 
     std::string objFile = "meshes/" + OBJ_FILE + ".obj";
     std::string mtlFile = "meshes/" + OBJ_FILE + ".mtl";
@@ -139,7 +135,15 @@ Renderer::~Renderer() {
      * cleaning up after a failed init().
      */
 
-    //TODO
+    if(antialiasing){
+        antialiasing->destroy();
+        delete antialiasing;
+    }
+    if(phongShader && screenShader){
+        delete phongShader;
+        delete screenShader;
+    }
+    //TODO destroy VAOs
 
 }
 

@@ -3,7 +3,7 @@
 
 #include "utils/opengl.h"
 
-class Antialiasing {
+class Supersampler {
 
 
     GLuint fbo;
@@ -29,7 +29,7 @@ public:
     unsigned int originalWidth;
     unsigned int originalHeight;
 
-    Antialiasing(unsigned int samples);
+    Supersampler(unsigned int samples);
 
     int getSamples();
 };
