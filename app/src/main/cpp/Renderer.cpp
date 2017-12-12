@@ -3,6 +3,7 @@
 #include "Renderer.h"
 
 const std::string OBJ_FILE = "cage";
+const std::string SHADER = "passthrough";
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {
@@ -50,6 +51,7 @@ void Renderer::render() {
     glActiveTexture(GL_TEXTURE0);
     screenShader->setFloat("aaSamples", antialiasing->getSamples());
     screenShader->setInt("screenTexture", 0);
+    screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float)width, 1 / (float)height));
     glBindTexture(GL_TEXTURE_2D, antialiasing->getTextureId());
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
@@ -66,7 +68,7 @@ void Renderer::draw() {
             = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
               rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
               rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
-              scale(glm::vec3(.05f, .05f, .05f));
+              scale(glm::vec3(.10f, .10f, .10f));
 
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat3("NormalMatrix", transpose(inverse(modelMatrix)));
@@ -119,13 +121,12 @@ bool Renderer::init() {
 
     phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
 
-    screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/screen_fragment.glsl");
+    screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + SHADER + ".glsl");
 
     checkGlError("Renderer::init");
 
     return true;
 }
-
 
 Renderer::~Renderer() {
     /* The destructor may be called after the context has already been

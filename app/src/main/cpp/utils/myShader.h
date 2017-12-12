@@ -41,6 +41,8 @@ public:
 
     void setMat4(const std::string &name, glm::mat4 mat);
 
+    void setVec2(const std::string &name, glm::vec2);
+
     void setVec3(const std::string &name, glm::vec3);
 
     void setMat3(const std::string &name, glm::mat3 mat);

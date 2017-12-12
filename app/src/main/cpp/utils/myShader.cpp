@@ -27,6 +27,11 @@ void Shader::use(){
     glUseProgram(ID);
 }
 
+void Shader::setVec2(const std::string &name, glm::vec2 vec)
+{
+    glUniform2f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y);
+}
+
 void Shader::setVec3(const std::string &name, glm::vec3 vec)
 {
     glUniform3f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z);
