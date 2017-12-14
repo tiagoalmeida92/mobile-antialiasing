@@ -3,7 +3,7 @@
 #include "Renderer.h"
 
 const std::string OBJ_FILE = "cage";
-const std::string SHADER = "passthrough";
+const std::string SHADER = "fxaa";
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {

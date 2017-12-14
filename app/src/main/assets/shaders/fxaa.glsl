@@ -1,8 +1,8 @@
 #version 300 es
 
 #define QUALITY(q) ((q) < 5 ? 1.0 : ((q) > 5 ? ((q) < 10 ? 2.0 : ((q) < 11 ? 4.0 : 8.0)) : 1.5))
-#define ITERATIONS 12
-#define SUBPIXEL_QUALITY 0.75
+#define ITERATIONS 100
+#define SUBPIXEL_QUALITY 0.99
 
 const float EDGE_THRESHOLD_MIN = 0.0312;
 const float EDGE_THRESHOLD_MAX  = 0.125;
@@ -13,7 +13,7 @@ in vec2 TexCoords;
 uniform sampler2D screenTexture;
 uniform vec2 inverseScreenSize;
 
-float rgb2luma(vec3 rgb){
+float rgb2luma(vec3 rgb){ //luma calculation and srgb conversion
     return sqrt(dot(rgb, vec3(0.299, 0.587, 0.114)));
 }
 
