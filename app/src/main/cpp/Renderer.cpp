@@ -2,8 +2,8 @@
 
 #include "Renderer.h"
 
-const std::string OBJ_FILE = "cage";
-const std::string SHADER = "fxaa";
+const std::string OBJ_FILE = "bike_poly";
+const std::string SHADER = "passthrough";
 
 Renderer::Renderer()
         : mEglContext(eglGetCurrentContext()) {
@@ -64,11 +64,18 @@ void Renderer::render() {
 }
 
 void Renderer::draw() {
+//    glm::mat4 modelMatrix
+//            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
+//              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
+//              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
+//              scale(glm::vec3(.10f, .10f, .10f));
+
+    //bike modelmatrix
     glm::mat4 modelMatrix
-            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
-              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
-              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
-              scale(glm::vec3(.10f, .10f, .10f));
+            =   glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
+                glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+                glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+                glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
 
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat3("NormalMatrix", transpose(inverse(modelMatrix)));
