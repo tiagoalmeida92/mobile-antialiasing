@@ -1,22 +1,29 @@
 package com.talmeida.ndktest;
 
 import android.content.Context;
-import android.opengl.GLES10;
 import android.opengl.GLSurfaceView;
+import android.util.AttributeSet;
 
-import javax.microedition.khronos.egl.EGL10;
 import javax.microedition.khronos.egl.EGLConfig;
-import javax.microedition.khronos.egl.EGLDisplay;
 import javax.microedition.khronos.opengles.GL10;
 
 class GLES3JNIView extends GLSurfaceView {
 
     private static final boolean MSAA = false;
 
-    private final Context mContext;
+    private Context mContext;
 
     public GLES3JNIView(Context context) {
         super(context);
+        init(context);
+    }
+
+    public GLES3JNIView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init(context);
+    }
+
+    private void init(Context context) {
         mContext = context;
 
         if(MSAA) {
@@ -24,10 +31,12 @@ class GLES3JNIView extends GLSurfaceView {
         }else{
             setEGLConfigChooser(8, 8, 8, 0, 16, 0);
         }
+
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
         setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
     }
+
 
     private class Renderer implements GLSurfaceView.Renderer {
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {

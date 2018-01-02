@@ -12,20 +12,24 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mView = new GLES3JNIView(getApplication());
-        setContentView(mView);
 
+        setContentView(R.layout.main);
 
+//        mView = new GLES3JNIView(getApplication());
+        mView = findViewById(R.id.surfaceView);
     }
 
-    @Override protected void onPause() {
+    @Override
+    protected void onPause() {
         super.onPause();
         mView.onPause();
     }
 
-    @Override protected void onResume() {
+    @Override
+    protected void onResume() {
         super.onResume();
         mView.onResume();
     }
+
 
 }

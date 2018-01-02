@@ -72,7 +72,7 @@ void Renderer::draw() {
 
     //bike modelmatrix
     glm::mat4 modelMatrix
-            =   glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
+            =   glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
                 glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
                 glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
                 glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
