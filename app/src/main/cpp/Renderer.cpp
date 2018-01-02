@@ -1,20 +1,44 @@
 #define TINYOBJLOADER_IMPLEMENTATION // define this in only *one* .cc
 
+#define NOAA 0
+#define SSAA 1
+#define MSAA 2
+#define FXAA 3
+
 #include "Renderer.h"
 
 const std::string OBJ_FILE = "bike_poly";
 const std::string SHADER = "fxaa";
 
-Renderer::Renderer()
+Renderer::Renderer(unsigned aaTechnique)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     camera = new Camera(45, 5, 1.0f, 1000);
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
-    antialiasing = new Supersampler(1);
+    this->aaTechnique = aaTechnique;
+    switch (aaTechnique){
+        case SSAA:
+            shader = "supersampling";
+            break;
+        case FXAA:
+            shader = "fxaa";
+            break;
+        case MSAA:
+        case NOAA:
+            shader = "passthrough";
+            break;
+    }
+
+    if(aaTechnique == SSAA){
+        antialiasing = new Supersampler(4);
+    }else {
+        antialiasing = new Supersampler(1);
+    }
+
 }
 
-Renderer *createRenderer() {
-    Renderer *renderer = new Renderer;
+Renderer *createRenderer(unsigned aaTechnique) {
+    Renderer *renderer = new Renderer(aaTechnique);
     if (!renderer->init()) {
         delete renderer;
         return NULL;
@@ -128,7 +152,7 @@ bool Renderer::init() {
 
     phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
 
-    screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + SHADER + ".glsl");
+    screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
 
     checkGlError("Renderer::init");
 

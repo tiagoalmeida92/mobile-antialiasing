@@ -5,24 +5,15 @@ import android.support.v7.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
-
     private GLES3JNIView mView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-
-        setContentView(R.layout.main);
-
-//        mView = new GLES3JNIView(getApplication());
-        mView = findViewById(R.id.surfaceView);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        mView.onPause();
+        int algorithm = getIntent().getIntExtra("algorithm", 0);
+        mView = new GLES3JNIView(getApplication(), algorithm);
+        setContentView(mView);
     }
 
     @Override
@@ -31,5 +22,10 @@ public class MainActivity extends AppCompatActivity {
         mView.onResume();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        mView.onPause();
+    }
 
 }

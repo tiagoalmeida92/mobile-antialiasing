@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="antialiasing_algorithms">
+    <string-array name="aa_techniques">
         <item>No AA</item>
         <item>SSAA x4</item>
         <item>MSAA x4</item>

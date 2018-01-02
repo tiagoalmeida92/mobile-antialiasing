@@ -1,5 +1,6 @@
 package com.talmeida.ndktest;
 
+import android.app.Application;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
@@ -9,7 +10,8 @@ import javax.microedition.khronos.opengles.GL10;
 
 class GLES3JNIView extends GLSurfaceView {
 
-    private static final boolean MSAA = false;
+    public static final int MSAA = 2;
+    private int mAaTechnique = 0;
 
     private Context mContext;
 
@@ -23,10 +25,16 @@ class GLES3JNIView extends GLSurfaceView {
         init(context);
     }
 
+    public GLES3JNIView(Context context, int algorithm) {
+        super(context);
+        mAaTechnique = algorithm;
+        init(context);
+    }
+
     private void init(Context context) {
         mContext = context;
 
-        if(MSAA) {
+        if(mAaTechnique == MSAA) {
             setEGLConfigChooser(new MultisampleConfigChooser());
         }else{
             setEGLConfigChooser(8, 8, 8, 0, 16, 0);
@@ -37,11 +45,16 @@ class GLES3JNIView extends GLSurfaceView {
         setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
     }
 
+//    @Override
+//    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+//        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+//        setMeasuredDimension(400, 400);
+//    }
 
     private class Renderer implements GLSurfaceView.Renderer {
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {
             String pathToInternalDir = mContext.getFilesDir().getAbsolutePath();
-            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir);
+            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique);
         }
 
         public void onSurfaceChanged(GL10 gl, int width, int height) {

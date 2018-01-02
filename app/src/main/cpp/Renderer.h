@@ -29,7 +29,7 @@ public:
     void resize(int w, int h);
     bool init();
     void render();
-    Renderer();
+    Renderer(unsigned aaTechnique);
 
 private:
 
@@ -66,6 +66,8 @@ private:
     GLuint quadVBO;
     int width;
     int height;
+    unsigned aaTechnique;
+    std::string shader;
 };
 
 struct MaterialVertices {
@@ -73,6 +75,6 @@ struct MaterialVertices {
     unsigned int num_vertices;
 };
 
-extern Renderer *createRenderer();
+extern Renderer *createRenderer(unsigned aaTechnique);
 
 #endif //NDK_OPENGL3_RENDERER_H

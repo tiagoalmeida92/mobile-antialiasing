@@ -17,14 +17,12 @@ public class ChooserActivity extends AppCompatActivity {
         setContentView(R.layout.activity_chooser);
         spinner = findViewById(R.id.spinner);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-                R.array.antialiasing_algorithms, android.R.layout.simple_spinner_item);
+                R.array.aa_techniques, android.R.layout.simple_spinner_item);
         // Specify the layout to use when the list of choices appears
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         // Apply the adapter to the spinner
         spinner.setAdapter(adapter);
 
-        //int algorithm = getIntent().getIntExtra("algorithm", 0);
-        //TODO
     }
 
     public void onButtonClick(View view) {
