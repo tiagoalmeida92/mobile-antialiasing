@@ -1,6 +1,5 @@
 #version 300 es
 
-#define QUALITY (q) ((q) < 5 ? 1.0 : ((q) > 5 ? ((q) < 10 ? 2.0 : ((q) < 11 ? 4.0 : 8.0)) : 1.5))
 #define ITERATIONS 12
 #define SUBPIXEL_QUALITY 0.75
 
@@ -12,6 +11,10 @@ in vec2 TexCoords;
 
 uniform sampler2D screenTexture;
 uniform vec2 inverseScreenSize;
+
+float quality(int q){
+    return ((q) < 5 ? 1.0 : ((q) > 5 ? ((q) < 10 ? 2.0 : ((q) < 11 ? 4.0 : 8.0)) : 1.5));
+}
 
 float rgb2luma(vec3 rgb){ //luma calculation and srgb conversion
     return sqrt(dot(rgb, vec3(0.299, 0.587, 0.114)));
@@ -152,10 +155,10 @@ void main() {
 
             // If the side is not reached, we continue to explore in this direction, with a variable quality.
             if(!reached1){
-                uv1 -= offset * QUALITY(i);
+                uv1 -= offset * quality(i);
             }
             if(!reached2){
-                uv2 += offset * QUALITY(i);
+                uv2 += offset * quality(i);
             }
 
             // If both sides have been reached, stop the exploration.
@@ -173,10 +176,10 @@ void main() {
     float distanceFinal = min(distance1, distance2);
 
     // Length of the edge.
-    float edgeLenght = (distance1 + distance2);
+    float edgeLength = (distance1 + distance2);
 
     // UV offset: read in the direction of the closest side of the edge.
-    float pixelOffset = - distanceFinal / edgeLenght + 0.5;
+    float pixelOffset = - distanceFinal / edgeLength + 0.5;
 
     /* 8 */
     // Is the luma at center smaller than the local average ?
