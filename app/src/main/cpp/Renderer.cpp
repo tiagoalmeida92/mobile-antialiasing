@@ -48,7 +48,7 @@ Renderer *createRenderer(unsigned aaTechnique) {
 
 void Renderer::render() {
 
-    LOGD("Render begin...");
+//    LOGD("Render begin...");
 
     // first pass
     antialiasing->bind();
@@ -84,7 +84,7 @@ void Renderer::render() {
 
     checkGlError("Renderer::render");
 
-    LOGD("Render end");
+//    LOGD("Render end");
 }
 
 void Renderer::draw() {

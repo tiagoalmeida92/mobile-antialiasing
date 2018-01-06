@@ -1,9 +1,9 @@
 package com.talmeida.ndktest;
 
-import android.app.Application;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
+import android.util.Log;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -42,7 +42,7 @@ class GLES3JNIView extends GLSurfaceView {
 
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
-        setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
+        //setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
     }
 
 //    @Override
@@ -63,6 +63,19 @@ class GLES3JNIView extends GLSurfaceView {
 
         public void onDrawFrame(GL10 gl) {
             GLES3JNILib.step();
+            logFrame();
+        }
+
+        long startTime = System.nanoTime();
+        int frames = 0;
+
+        public void logFrame() {
+            frames++;
+            if(System.nanoTime() - startTime >= 1000000) {
+                Log.d("FPSCounter", "fps: " + frames);
+                frames = 0;
+                startTime = System.nanoTime();
+            }
         }
 
     }
