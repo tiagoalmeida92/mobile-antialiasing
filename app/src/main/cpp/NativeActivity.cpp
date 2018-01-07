@@ -7,14 +7,14 @@ MyJNIHelper *gHelperObject = NULL;
 
 extern "C" {
 JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm);
+Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jstring model);
 JNIEXPORT void JNICALL
 Java_com_talmeida_ndktest_GLES3JNILib_resize(JNIEnv *env, jobject obj, jint width, jint height);
 JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj);
 };
 
 JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint aaTechnique) {
+Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint aaTechnique, jstring model) {
 
     if (renderer) {
         delete renderer;
@@ -33,7 +33,10 @@ Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject ass
 
     const char *versionStr = (const char *) glGetString(GL_VERSION);
     if (strstr(versionStr, "OpenGL ES 3.")) {
-        renderer = createRenderer((unsigned)aaTechnique);
+
+        const char *modelStr = env->GetStringUTFChars(model, NULL);
+        renderer = createRenderer((unsigned)aaTechnique, std::string(modelStr));
+        env->ReleaseStringUTFChars(model, modelStr);
     } else {
         LOGE("Unsupported OpenGL ES version");
     }
@@ -50,5 +53,6 @@ JNIEXPORT void JNICALL
 Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj) {
     renderer->render();
 }
+
 
 

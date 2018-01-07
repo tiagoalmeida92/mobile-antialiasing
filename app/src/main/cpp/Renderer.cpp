@@ -7,15 +7,16 @@
 
 #include "Renderer.h"
 
-const std::string OBJ_FILE = "bike_poly";
-const std::string SHADER = "fxaa";
+//const std::string OBJ_FILE = "bike_poly";
+//const std::string SHADER = "fxaa";
 
-Renderer::Renderer(unsigned aaTechnique)
+Renderer::Renderer(unsigned int aaTechnique, std::string model)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     camera = new Camera(45, 5, 1.0f, 1000);
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
     this->aaTechnique = aaTechnique;
+    this->model = model;
     switch (aaTechnique){
         case SSAA:
             shader = "supersampling";
@@ -37,8 +38,8 @@ Renderer::Renderer(unsigned aaTechnique)
 
 }
 
-Renderer *createRenderer(unsigned aaTechnique) {
-    Renderer *renderer = new Renderer(aaTechnique);
+Renderer *createRenderer(unsigned aaTechnique, std::string model) {
+    Renderer *renderer = new Renderer(aaTechnique, model);
     if (!renderer->init()) {
         delete renderer;
         return NULL;
@@ -88,18 +89,14 @@ void Renderer::render() {
 }
 
 void Renderer::draw() {
-//    glm::mat4 modelMatrix
-//            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
-//              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
-//              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
-//              scale(glm::vec3(.10f, .10f, .10f));
 
-    //bike modelmatrix
-    glm::mat4 modelMatrix
-            =   glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
-                glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-                glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-                glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
+
+    glm::mat4 modelMatrix = bikeMatrix;
+    if(model.compare("cage") == 0){
+        modelMatrix = cageMatrix;
+    }else if(model.compare("sponza") == 0){
+        modelMatrix = sponzaMatrix;
+    }
 
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat3("NormalMatrix", transpose(inverse(modelMatrix)));
@@ -126,8 +123,8 @@ bool Renderer::init() {
     glDepthFunc(GL_LESS); // Accept fragment if it closer to the camera than the former one
     glEnable(GL_CULL_FACE); // Cull triangles which normal is not towards the camera
 
-    std::string objFile = "meshes/" + OBJ_FILE + ".obj";
-    std::string mtlFile = "meshes/" + OBJ_FILE + ".mtl";
+    std::string objFile = "meshes/" + model + ".obj";
+    std::string mtlFile = "meshes/" + model + ".mtl";
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(objFile, objFile);
     bool isMtlFilePresent = gHelperObject->ExtractAssetReturnFilename(mtlFile, mtlFile);
     if (isMtlFilePresent) {

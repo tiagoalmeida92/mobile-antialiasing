@@ -7,7 +7,7 @@
     tools:context="com.talmeida.ndktest.ChooserActivity">
 
     <Spinner
-        android:id="@+id/spinner"
+        android:id="@+id/spinnerAaTechnique"
         android:layout_width="250dp"
         android:layout_height="80dp"
         android:layout_marginEnd="8dp"
@@ -17,14 +17,26 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <Spinner
+        android:id="@+id/spinner3DModel"
+        android:layout_width="250dp"
+        android:layout_height="80dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="40dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/spinnerAaTechnique"/>
+
     <Button
         android:id="@+id/button"
         android:layout_width="160dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="36dp"
         android:onClick="onButtonClick"
         android:text="Launch"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.459"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/spinner" />
+        app:layout_constraintTop_toBottomOf="@+id/spinner3DModel"/>
 </android.support.constraint.ConstraintLayout>

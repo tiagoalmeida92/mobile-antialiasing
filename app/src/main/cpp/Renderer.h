@@ -29,7 +29,7 @@ public:
     void resize(int w, int h);
     bool init();
     void render();
-    Renderer(unsigned aaTechnique);
+    Renderer(unsigned int aaTechnique, std::string string);
 
 private:
 
@@ -68,6 +68,27 @@ private:
     int height;
     unsigned aaTechnique;
     std::string shader;
+    std::string model;
+
+    glm::mat4 cageMatrix
+            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
+              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
+              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
+              scale(glm::vec3(.10f, .10f, .10f));
+
+    glm::mat4 bikeMatrix
+            =   glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
+                glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+                glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+                glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
+
+    glm::mat4 sponzaMatrix
+        =
+            glm::translate(glm::vec3(-0.01f, -1.0f, 0.0f)) *
+            glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+           //glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+           glm::scale(glm::vec3(0.1f, 0.1f, 0.1f));
+
 };
 
 struct MaterialVertices {
@@ -75,6 +96,6 @@ struct MaterialVertices {
     unsigned int num_vertices;
 };
 
-extern Renderer *createRenderer(unsigned aaTechnique);
+extern Renderer *createRenderer(unsigned aaTechnique, std::string model);
 
 #endif //NDK_OPENGL3_RENDERER_H

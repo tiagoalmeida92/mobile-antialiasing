@@ -9,26 +9,38 @@ import android.widget.Spinner;
 
 public class ChooserActivity extends AppCompatActivity {
 
-    Spinner spinner;
+    private Spinner spinnerAaTechnique;
+    private Spinner spinner3DModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chooser);
-        spinner = findViewById(R.id.spinner);
+        spinnerAaTechnique = findViewById(R.id.spinnerAaTechnique);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
                 R.array.aa_techniques, android.R.layout.simple_spinner_item);
         // Specify the layout to use when the list of choices appears
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         // Apply the adapter to the spinner
-        spinner.setAdapter(adapter);
+        spinnerAaTechnique.setAdapter(adapter);
+
+        spinner3DModel = findViewById(R.id.spinner3DModel);
+        ArrayAdapter<CharSequence> adapterModels = ArrayAdapter.createFromResource(this,
+                R.array.models_3d, android.R.layout.simple_spinner_item);
+        // Specify the layout to use when the list of choices appears
+        adapterModels.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        // Apply the adapter to the spinner
+        spinner3DModel.setAdapter(adapterModels);
+
+
 
     }
 
     public void onButtonClick(View view) {
-        int selected = spinner.getSelectedItemPosition();
+        int selectedAaTechnique = spinnerAaTechnique.getSelectedItemPosition();
         Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("algorithm", selected);
+        intent.putExtra("algorithm", selectedAaTechnique);
+        intent.putExtra("model", (String)spinner3DModel.getSelectedItem());
         startActivity(intent);
     }
 }

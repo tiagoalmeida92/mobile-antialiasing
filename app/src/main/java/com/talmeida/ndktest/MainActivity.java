@@ -12,7 +12,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         int algorithm = getIntent().getIntExtra("algorithm", 0);
-        mView = new GLES3JNIView(getApplication(), algorithm);
+        String model = getIntent().getStringExtra("model");
+        mView = new GLES3JNIView(getApplication(), algorithm, model);
         setContentView(mView);
     }
 
