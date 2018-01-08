@@ -37,9 +37,6 @@ private:
 
     glm::vec4 background;
 
-    //Buffers
-    GLuint vertexBuffer;
-
     //Obj loading
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
@@ -62,6 +59,8 @@ private:
 
     void drawScene();
 
+    GLuint sceneVAO;
+    GLuint sceneVBO;
     GLuint quadVAO;
     GLuint quadVBO;
     int width;
@@ -88,7 +87,6 @@ private:
             glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
            //glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
            glm::scale(glm::vec3(0.1f, 0.1f, 0.1f));
-
 };
 
 struct MaterialVertices {

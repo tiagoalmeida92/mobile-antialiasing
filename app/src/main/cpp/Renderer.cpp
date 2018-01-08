@@ -55,7 +55,7 @@ void Renderer::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
 
-    glBindVertexArray(0); //default TODO we should create explicitly
+    glBindVertexArray(sceneVAO);
     phongShader->use();
 
     drawScene();
@@ -212,9 +212,10 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
         materialVertices.push_back(mv);
     }
 
-
-    glGenBuffers(1, &vertexBuffer);
-    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
+    glGenVertexArrays(1, &sceneVAO);
+    glGenBuffers(1, &sceneVBO);
+    glBindVertexArray(sceneVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
     glBufferData(GL_ARRAY_BUFFER, buffer.size() * sizeof(float),
                  &buffer[0], GL_STATIC_DRAW);
 
