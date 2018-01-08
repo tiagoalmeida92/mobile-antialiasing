@@ -1,19 +1,11 @@
+#include "FrameBuffer.h"
 
-#include <cmath>
-#include "Supersampler.h"
-
-Supersampler::Supersampler(unsigned int samples) {
-    this->samples = samples;
+FrameBuffer::FrameBuffer() {
 }
 
-void Supersampler::init(unsigned int width, unsigned int height) {
+void FrameBuffer::init(int width, int height) {
 
-    this->originalWidth = width;
-    this->originalHeight = height;
-    LOGD("Original resolution %d x %d", width, height);
-    this->aaWidth = (GLsizei) (width * sqrt(samples));
-    this->aaHeight = (GLsizei) (height * sqrt(samples));
-    LOGD("Super sampled resolution %d x %d", aaWidth, aaHeight);
+    LOGD("Framebuffer resolution %d x %d", width, height);
 
     glGenFramebuffers(1, &fbo);
 
@@ -23,7 +15,7 @@ void Supersampler::init(unsigned int width, unsigned int height) {
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, aaWidth, aaHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
@@ -31,7 +23,7 @@ void Supersampler::init(unsigned int width, unsigned int height) {
     unsigned int rbo;
     glGenRenderbuffers(1, &rbo);
     glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, aaWidth, aaHeight);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
 
 
@@ -40,28 +32,22 @@ void Supersampler::init(unsigned int width, unsigned int height) {
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-
 }
 
-void Supersampler::bind() {
+void FrameBuffer::bind() {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-    glViewport(0, 0, aaWidth, aaHeight);
 }
 
 
-void Supersampler::unbind() {
+void FrameBuffer::unbind() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, originalWidth, originalHeight);
 }
 
-void Supersampler::destroy() {
+void FrameBuffer::destroy() {
     glDeleteFramebuffers(1, &fbo);
 }
 
-GLuint Supersampler::getTextureId() {
+GLuint FrameBuffer::getTextureId() {
     return texture;
 }
 
-int Supersampler::getSamples() {
-    return samples;
-}

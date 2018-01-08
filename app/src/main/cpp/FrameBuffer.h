@@ -3,8 +3,7 @@
 
 #include "utils/opengl.h"
 
-class Supersampler {
-
+class FrameBuffer {
 
     GLuint fbo;
 
@@ -20,18 +19,10 @@ public:
 
     GLuint texture;
 
-    void init(unsigned int width, unsigned int height);
+    void init(int width, int height);
 
-    unsigned int samples;
-    GLsizei aaWidth;
-    GLsizei aaHeight;
+    FrameBuffer();
 
-    unsigned int originalWidth;
-    unsigned int originalHeight;
-
-    Supersampler(unsigned int samples);
-
-    int getSamples();
 };
 
 

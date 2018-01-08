@@ -19,7 +19,7 @@ static const int NORMAL_INDEX = 1;
 #include "utils/myShader.h"
 #include "utils/tiny_obj_loader.h"
 #include "Camera.h"
-#include "Supersampler.h"
+#include "FrameBuffer.h"
 
 struct MaterialVertices;
 
@@ -57,10 +57,10 @@ private:
 
     void setMaterial(tinyobj::material_t &param);
 
-    Supersampler *antialiasing;
+    FrameBuffer *frameBuffer;
     Shader *screenShader;
 
-    void draw();
+    void drawScene();
 
     GLuint quadVAO;
     GLuint quadVBO;

@@ -1,14 +1,14 @@
 #define TINYOBJLOADER_IMPLEMENTATION // define this in only *one* .cc
 
-#define NOAA 0
-#define SSAA 1
-#define MSAA 2
-#define FXAA 3
-
 #include "Renderer.h"
 
-//const std::string OBJ_FILE = "bike_poly";
-//const std::string SHADER = "fxaa";
+
+enum AATechniques{
+    NOAA, SSAA, MSAA, FXAA
+};
+
+
+static int const SSAA_FACTOR = 2; // SSAA 4x
 
 Renderer::Renderer(unsigned int aaTechnique, std::string model)
         : mEglContext(eglGetCurrentContext()) {
@@ -17,7 +17,8 @@ Renderer::Renderer(unsigned int aaTechnique, std::string model)
     lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
     this->aaTechnique = aaTechnique;
     this->model = model;
-    switch (aaTechnique){
+    frameBuffer = new FrameBuffer();
+    switch (aaTechnique) {
         case SSAA:
             shader = "supersampling";
             break;
@@ -28,12 +29,6 @@ Renderer::Renderer(unsigned int aaTechnique, std::string model)
         case NOAA:
             shader = "passthrough";
             break;
-    }
-
-    if(aaTechnique == SSAA){
-        antialiasing = new Supersampler(4);
-    }else {
-        antialiasing = new Supersampler(1);
     }
 
 }
@@ -49,11 +44,13 @@ Renderer *createRenderer(unsigned aaTechnique, std::string model) {
 
 void Renderer::render() {
 
-//    LOGD("Render begin...");
-
-    // first pass
-    antialiasing->bind();
-
+    /* First pass */
+    frameBuffer->bind();
+    if (aaTechnique == SSAA) {
+        glViewport(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR);
+    } else {
+        glViewport(0, 0, width, height);
+    }
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
@@ -61,12 +58,12 @@ void Renderer::render() {
     glBindVertexArray(0); //default TODO we should create explicitly
     phongShader->use();
 
-    draw();
+    drawScene();
 
-    antialiasing->unbind();
+    frameBuffer->unbind();
 
-
-    //Second pass
+    /* Second pass */
+    glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
@@ -74,10 +71,12 @@ void Renderer::render() {
     glBindVertexArray(quadVAO);
     screenShader->use();
     glActiveTexture(GL_TEXTURE0);
-    screenShader->setFloat("aaSamples", antialiasing->getSamples());
+    if (aaTechnique == SSAA) {
+        screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
+    }
     screenShader->setInt("screenTexture", 0);
-    screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float)width, 1 / (float)height));
-    glBindTexture(GL_TEXTURE_2D, antialiasing->getTextureId());
+    screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
+    glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
@@ -85,16 +84,13 @@ void Renderer::render() {
 
     checkGlError("Renderer::render");
 
-//    LOGD("Render end");
 }
 
-void Renderer::draw() {
-
-
+void Renderer::drawScene() {
     glm::mat4 modelMatrix = bikeMatrix;
-    if(model.compare("cage") == 0){
+    if (model.compare("cage") == 0) {
         modelMatrix = cageMatrix;
-    }else if(model.compare("sponza") == 0){
+    } else if (model.compare("sponza") == 0) {
         modelMatrix = sponzaMatrix;
     }
 
@@ -156,32 +152,16 @@ bool Renderer::init() {
     return true;
 }
 
-Renderer::~Renderer() {
-    /* The destructor may be called after the context has already been
-     * destroyed, in which case our objects have already been destroyed.
-     *
-     * If the context exists, it must be current. This only happens when we're
-     * cleaning up after a failed init().
-     */
-
-    if(antialiasing){
-        antialiasing->destroy();
-        delete antialiasing;
-    }
-    if(phongShader && screenShader){
-        delete phongShader;
-        delete screenShader;
-    }
-    //TODO destroy VAOs
-
-}
-
 void Renderer::resize(int w, int h) {
-    glViewport(0, 0, w, h);
     width = w;
     height = h;
-    antialiasing->init(w, h);
+    if (aaTechnique == SSAA) {
+        frameBuffer->init(w * SSAA_FACTOR, h * SSAA_FACTOR);
+    } else {
+        frameBuffer->init(w, h);
+    }
     camera->setAspectRatio(((float) w / h));
+    LOGD("Resize %d x %d", w, h);
 }
 
 void Renderer::createBuffers(tinyobj::attrib_t attrib) {
@@ -293,4 +273,24 @@ void Renderer::setMaterial(tinyobj::material_t &material) {
     phongShader->setVec3("material.diffuse", glm::vec3(diffx, diffy, diffz));
     phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
     phongShader->setFloat("material.shininess", material.shininess);
+}
+
+Renderer::~Renderer() {
+    /* The destructor may be called after the context has already been
+     * destroyed, in which case our objects have already been destroyed.
+     *
+     * If the context exists, it must be current. This only happens when we're
+     * cleaning up after a failed init().
+     */
+
+    if (frameBuffer) {
+        frameBuffer->destroy();
+        delete frameBuffer;
+    }
+    if (phongShader && screenShader) {
+        delete phongShader;
+        delete screenShader;
+    }
+    //TODO destroy VAOs
+
 }
