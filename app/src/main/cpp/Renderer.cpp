@@ -2,11 +2,12 @@
 
 #include "Renderer.h"
 
+static const int VERTEX_INDEX = 0;
+static const int NORMAL_INDEX = 1;
 
-enum AATechniques{
+enum AATechniques {
     NOAA, SSAA, MSAA, FXAA
 };
-
 
 static int const SSAA_FACTOR = 2; // SSAA 4x
 
@@ -104,14 +105,23 @@ void Renderer::drawScene() {
     phongShader->setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
     phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
-    int pos = 0;
-    for (int i = 0; i < materialVertices.size(); ++i) {
-        MaterialVertices mv = materialVertices[i];
-        setMaterial(materials[mv.material_id]);
-
-        glDrawArrays(GL_TRIANGLES, pos, mv.num_vertices);
-        pos += mv.num_vertices;
+    glBindVertexArray(sceneVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glEnableVertexAttribArray(VERTEX_INDEX);
+    glEnableVertexAttribArray(NORMAL_INDEX);
+    for (int i = 0; i < sceneNodes.size(); ++i) {
+        SceneNode &object = sceneNodes[i];
+        setMaterial(materials[object.material_id]);
+        glDrawRangeElements(GL_TRIANGLES, object.startPosition, object.endPosition,
+                            (object.endPosition - object.startPosition), GL_UNSIGNED_INT,
+                            (void *) (object.startPosition * sizeof(GLuint)));
     }
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glDisableVertexAttribArray(VERTEX_INDEX);
+    glDisableVertexAttribArray(NORMAL_INDEX);
 }
 
 bool Renderer::init() {
@@ -138,10 +148,18 @@ bool Renderer::init() {
         exit(1);
     }
 
+    LOGD("Model - %s", model.c_str());
+    LOGD("# of vertices  = %d", (int) (attrib.vertices.size()) / 3);
+    LOGD("# of normals   = %d", (int) (attrib.normals.size()) / 3);
+    LOGD("# of texcoords = %d", (int) (attrib.texcoords.size()) / 2);
+    LOGD("# of materials = %d", (int) materials.size());
+    LOGD("# of shapes    = %d", (int) shapes.size());
+
     createBuffers(attrib);
 
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/phong.glsl";
+
 
     phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
 
@@ -166,29 +184,40 @@ void Renderer::resize(int w, int h) {
 
 void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
-    LOGD("%d shapes", shapes.size());
+    GLuint startPosition = 0;
 
-    std::vector<float> buffer; //TODO float[] more performance
-    // Loop over shapes
-    int materialId = -1;
-    unsigned int last_index_offset = 0;
     for (size_t s = 0; s < shapes.size(); s++) {
-        // Loop over faces(polygon)
+
+        std::vector <Vertex> vertexData;  // pos(3float), normal(3float), color(3float)
+
+        int materialId, lastMaterialId = 0;
+
+        if (shapes[s].mesh.material_ids.size() > 0) {
+            materialId = lastMaterialId = shapes[s].mesh.material_ids[0];
+        }
+
         size_t index_offset = 0;
         for (size_t f = 0; f < shapes[s].mesh.num_face_vertices.size(); f++) {
-            int fv = shapes[s].mesh.num_face_vertices[f];
 
-            // per-face material
-            if (materialId != shapes[s].mesh.material_ids[f]) {
-                MaterialVertices mv = {materialId, index_offset - last_index_offset};
-                materialVertices.push_back(mv);
-                materialId = shapes[s].mesh.material_ids[f];
-                last_index_offset = index_offset;
+            lastMaterialId = materialId;
+            materialId = shapes[s].mesh.material_ids[f];
+
+            if (materialId != lastMaterialId) {
+                SceneNode o;
+                o.vertexDataSize = vertexData.size();
+                o.vertexData = new Vertex[o.vertexDataSize];
+                memcpy((void *) o.vertexData, (void *) vertexData.data(),
+                       sizeof(Vertex) * o.vertexDataSize);
+                o.startPosition = startPosition;
+                startPosition += o.vertexDataSize;
+                o.endPosition = o.startPosition + (GLuint) o.vertexDataSize;
+                o.material_id = lastMaterialId;
+                sceneNodes.push_back(o);
+                vertexData.clear();
             }
-
-
             // Loop over vertices in the face.
-            for (size_t v = 0; v < fv; v++) {
+            for (size_t v = 0; v < 3; v++) {
+                Vertex vertex;
                 // access to vertex
                 tinyobj::index_t idx = shapes[s].mesh.indices[index_offset + v];
                 tinyobj::real_t vx = attrib.vertices[3 * idx.vertex_index + 0];
@@ -197,37 +226,77 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
                 tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
                 tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
-                buffer.push_back(vx);
-                buffer.push_back(vy);
-                buffer.push_back(vz);
-                buffer.push_back(nx);
-                buffer.push_back(ny);
-                buffer.push_back(nz);
+                tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
+                tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
+
+                vertex.vertex[0] = vx;
+                vertex.vertex[1] = vy;
+                vertex.vertex[2] = vz;
+
+                vertex.normal[0] = nx;
+                vertex.normal[1] = ny;
+                vertex.normal[2] = nz;
+
+                vertex.textureCoordinate[0] = tx;
+                vertex.textureCoordinate[1] = ty;
+
+                vertexData.push_back(vertex);
+            }
+            index_offset += 3;
+
+            if (f == shapes[s].mesh.num_face_vertices.size() - 1) {
+                SceneNode o;
+                o.vertexDataSize = vertexData.size();
+                o.vertexData = new Vertex[o.vertexDataSize];
+                memcpy((void *) o.vertexData, (void *) vertexData.data(),
+                       sizeof(Vertex) * o.vertexDataSize);
+                o.startPosition = startPosition;
+                startPosition += (GLuint) o.vertexDataSize;
+                o.endPosition = o.startPosition + (GLuint) o.vertexDataSize;
+                o.material_id = lastMaterialId;
+                sceneNodes.push_back(o);
+                vertexData.clear();
             }
 
-            index_offset += fv;
         }
-        //TODO may cause problems in models with more than 1 shape
-        MaterialVertices mv = {materialId, index_offset - last_index_offset};
-        materialVertices.push_back(mv);
+
+
+        // populate vertexData and indices from sceneNodes
+        for (int i = 0; i < sceneNodes.size(); i++) {
+            for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
+                Vertex v;
+                memcpy((void *) &v, (void *) &sceneNodes[i].vertexData[j], sizeof(Vertex));
+                vertexData.push_back(v);
+                indices.push_back(indices.size());
+            }
+            delete[] sceneNodes[i].vertexData;
+        }
+
+
+        glGenVertexArrays(1, &sceneVAO);
+        glBindVertexArray(sceneVAO);
+        glGenBuffers(1, &sceneVBO);
+        glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
+        glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(Vertex), &vertexData[0],
+                     GL_STATIC_DRAW);
+
+        // vertex attribute
+        glEnableVertexAttribArray(VERTEX_INDEX);
+        glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
+
+        // normal attribute
+        glEnableVertexAttribArray(NORMAL_INDEX);
+        glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                              (void *) (sizeof(float) * 3));
+
+
+        glGenBuffers(1, &ibo);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint) * indices.size(), &indices[0],
+                     GL_STATIC_DRAW);
+
     }
 
-    glGenVertexArrays(1, &sceneVAO);
-    glGenBuffers(1, &sceneVBO);
-    glBindVertexArray(sceneVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
-    glBufferData(GL_ARRAY_BUFFER, buffer.size() * sizeof(float),
-                 &buffer[0], GL_STATIC_DRAW);
-
-    glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *) 0);
-    glEnableVertexAttribArray(VERTEX_INDEX);
-    // normal attribute
-    glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
-                          (void *) (3 * sizeof(float)));
-    glEnableVertexAttribArray(NORMAL_INDEX);
-
-    numTriangles = buffer.size() / 6;
-    LOGD("%d triangles", numTriangles);
 
     //plane vertex buffer when using FBOS
 
@@ -295,3 +364,21 @@ Renderer::~Renderer() {
     //TODO destroy VAOs
 
 }
+
+glm::mat4 cageMatrix
+        = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
+          rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
+          rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
+          scale(glm::vec3(.10f, .10f, .10f));
+
+glm::mat4 bikeMatrix
+        = glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
+          glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+          glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+          glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
+
+glm::mat4 sponzaMatrix
+        = glm::translate(glm::vec3(-0.01f, -1.0f, 0.0f)) *
+          glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+          //glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+          glm::scale(glm::vec3(0.1f, 0.1f, 0.1f));
