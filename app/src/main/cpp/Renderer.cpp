@@ -5,19 +5,24 @@
 static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 
+static const double ANIMATION_TIME = 10000;
+
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA
 };
 
 static int const SSAA_FACTOR = 2; // SSAA 4x
 
-Renderer::Renderer(unsigned int aaTechnique, std::string model)
+Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     camera = new Camera(45, 5, 1.0f, 1000);
-    lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
-    this->aaTechnique = aaTechnique;
-    this->model = model;
+
+    this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
+
+    this->aaTechnique = options.aaTechnique;
+    this->model = options.model;
+    this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer();
     switch (aaTechnique) {
         case SSAA:
@@ -34,8 +39,8 @@ Renderer::Renderer(unsigned int aaTechnique, std::string model)
 
 }
 
-Renderer *createRenderer(unsigned aaTechnique, std::string model) {
-    Renderer *renderer = new Renderer(aaTechnique, model);
+Renderer *createRenderer(RendererOptions options) {
+    Renderer *renderer = new Renderer(options);
     if (!renderer->init()) {
         delete renderer;
         return NULL;
@@ -93,6 +98,15 @@ void Renderer::drawScene() {
         modelMatrix = cageMatrix;
     } else if (model.compare("sponza") == 0) {
         modelMatrix = sponzaMatrix;
+    }
+
+    if(movingCamera){
+        double current = now_ms();
+        double delta = current - last_time;
+        last_time = current;
+        double step = 360.0f / ANIMATION_TIME;
+        current_animation_angle += delta * step;
+        modelMatrix *= glm::rotate(current_animation_angle, glm::vec3(0, 1, 0));
     }
 
     phongShader->setMat4("Model", modelMatrix);

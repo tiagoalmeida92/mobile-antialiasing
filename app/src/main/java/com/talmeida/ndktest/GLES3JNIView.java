@@ -47,11 +47,11 @@ class GLES3JNIView extends GLSurfaceView {
         //setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
     }
 
-//    @Override
-//    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-//        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-//        setMeasuredDimension(400, 400);
-//    }
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        //setMeasuredDimension(400, 400);
+    }
 
     private class Renderer implements GLSurfaceView.Renderer {
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {

@@ -20,6 +20,10 @@ float rgb2luma(vec3 rgb){ //luma calculation and srgb conversion
     return sqrt(dot(rgb, vec3(0.299, 0.587, 0.114)));
 }
 
+float rgb2luma2(vec3 rgb){ //luma calculation and srgb conversion
+    return dot(sqrt(rgb), vec3(0.2126, 0.7152, 0.0722));
+}
+
 void main() {
     /* 1 */
     vec3 colorCenter = texture(screenTexture,TexCoords).rgb;

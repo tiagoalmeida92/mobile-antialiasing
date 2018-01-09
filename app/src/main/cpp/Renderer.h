@@ -15,8 +15,15 @@
 #include "utils/myJNIHelper.h"
 #include "utils/myShader.h"
 #include "utils/tiny_obj_loader.h"
+
 #include "Camera.h"
 #include "FrameBuffer.h"
+
+struct RendererOptions {
+    unsigned int aaTechnique;
+    std::string model;
+    bool movingCamera;
+};
 
 struct Vertex {
     GLfloat vertex[3];
@@ -34,7 +41,7 @@ struct SceneNode {
 
 class Renderer {
 public:
-    Renderer(unsigned int aaTechnique, std::string string);
+    Renderer(RendererOptions);
 
     virtual ~Renderer();
 
@@ -47,9 +54,7 @@ public:
 private:
 
     void createBuffers(tinyobj::attrib_t param);
-
     void setMaterial(tinyobj::material_t &param);
-
     void drawScene();
 
     const EGLContext mEglContext;
@@ -59,6 +64,7 @@ private:
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
 
+    bool movingCamera;
     Camera *camera;
     glm::vec3 lightPos;
     FrameBuffer *frameBuffer;
@@ -70,6 +76,7 @@ private:
     unsigned aaTechnique;
     std::string shader;
     std::string model;
+    double last_time;
 
     std::vector<SceneNode> sceneNodes;
     std::vector<GLuint> indices;
@@ -99,8 +106,9 @@ private:
               glm::rotate(glm::radians(80.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
+    float current_animation_angle;
 };
 
-extern Renderer *createRenderer(unsigned aaTechnique, std::string model);
+extern Renderer *createRenderer(RendererOptions);
 
 #endif //NDK_OPENGL3_RENDERER_H

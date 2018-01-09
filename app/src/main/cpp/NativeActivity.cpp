@@ -35,7 +35,12 @@ Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject ass
     if (strstr(versionStr, "OpenGL ES 3.")) {
 
         const char *modelStr = env->GetStringUTFChars(model, NULL);
-        renderer = createRenderer((unsigned)aaTechnique, std::string(modelStr));
+
+        RendererOptions options;
+        options.aaTechnique = aaTechnique;
+        options.model = std::string(modelStr);
+        options.movingCamera = true; //TODO
+        renderer = createRenderer(options);
         env->ReleaseStringUTFChars(model, modelStr);
     } else {
         LOGE("Unsupported OpenGL ES version");

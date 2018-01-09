@@ -22,5 +22,6 @@
 #include "logger.h"
 
 std::string GetFileName(std::string fileName);
+double now_ms();
 
 #endif //MISC_H

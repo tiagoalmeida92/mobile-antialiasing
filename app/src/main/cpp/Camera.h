@@ -12,10 +12,9 @@ public:
            float nearDistance = 1,
            float farDistance = 1000);
 
+    void setPosition(glm::vec3 position);
     void setAspectRatio(float value);
-
     glm::mat4 getViewProjectionMatrix();
-
     glm::vec3 & getPosition();
 
 private:
@@ -27,6 +26,8 @@ private:
     glm::mat4 viewProjectionMatrix;
 
     glm::vec3 cameraPosition;
+
+
 };
 
 
