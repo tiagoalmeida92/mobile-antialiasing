@@ -30,7 +30,20 @@ void FrameBuffer::init(int width, int height) {
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         LOGD("ERROR::FRAMEBUFFER:: Framebuffer is not complete!");
 
+//    GLint result;
+//    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &result);
+//
+//    LOGD("GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING %d", result);
+//    LOGD("GL_SRGB %d", GL_SRGB);
+//    LOGD("GL_LINEAR  %d", GL_LINEAR);
+
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+//    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_BACK, GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &result);
+//
+//    LOGD("GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING %d", result);
+//    LOGD("GL_SRGB %d", GL_SRGB);
+//    LOGD("GL_LINEAR  %d", GL_LINEAR);
 
 }
 
