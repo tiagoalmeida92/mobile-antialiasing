@@ -35,15 +35,21 @@ struct SceneNode {
 class Renderer {
 public:
     Renderer(unsigned int aaTechnique, std::string string);
+
     virtual ~Renderer();
+
     void resize(int w, int h);
+
     bool init();
+
     void render();
 
 private:
 
     void createBuffers(tinyobj::attrib_t param);
+
     void setMaterial(tinyobj::material_t &param);
+
     void drawScene();
 
     const EGLContext mEglContext;
@@ -88,10 +94,9 @@ private:
               glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
 
     glm::mat4 sponzaMatrix
-            =
-            //glm::translate(glm::vec3(-0.01f, -1.0f, 0.0f)) *
-              glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
-              //glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+            = glm::translate(glm::vec3(1.0f, -9.0f, 3.5f)) *
+              glm::rotate(glm::radians(5.0f), glm::vec3(1, 0, 0)) *
+              glm::rotate(glm::radians(80.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
 };
