@@ -10,6 +10,6 @@
         <item>bike</item>
         <item>cage</item>
         <item>cube</item>
-        <item>sponza</item>
+        <!--<item>sponza</item>-->
     </string-array>
 </resources>
