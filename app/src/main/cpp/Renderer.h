@@ -18,9 +18,19 @@
 #include "Camera.h"
 #include "FrameBuffer.h"
 
-struct SceneNode;
-struct MaterialVertices;
-struct Vertex;
+struct Vertex {
+    GLfloat vertex[3];
+    GLfloat normal[3];
+    GLfloat textureCoordinate[2];
+};
+
+struct SceneNode {
+    int material_id;
+    unsigned int vertexDataSize;
+    Vertex *vertexData;
+    GLuint startPosition;
+    GLuint endPosition;
+};
 
 class Renderer {
 public:
@@ -65,24 +75,25 @@ private:
     GLuint ibo;
 
 
-    glm::mat4 bikeMatrix;
-    glm::mat4 cageMatrix;
-    glm::mat4 sponzaMatrix;
+    glm::mat4 cageMatrix
+            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
+              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
+              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
+              scale(glm::vec3(.10f, .10f, .10f));
 
-};
+    glm::mat4 bikeMatrix
+            = glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
+              glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
 
-struct SceneNode {
-    int material_id;
-    unsigned int vertexDataSize;
-    Vertex *vertexData;
-    GLuint startPosition;
-    GLuint endPosition;
-};
+    glm::mat4 sponzaMatrix
+            =
+            //glm::translate(glm::vec3(-0.01f, -1.0f, 0.0f)) *
+              glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
+              //glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
-struct Vertex {
-    GLfloat vertex[3];
-    GLfloat normal[3];
-    GLfloat textureCoordinate[2];
 };
 
 extern Renderer *createRenderer(unsigned aaTechnique, std::string model);

@@ -186,9 +186,11 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
     GLuint startPosition = 0;
 
+    std::vector <Vertex> vertexData;  // pos(3float), normal(3float), color(3float)
+
     for (size_t s = 0; s < shapes.size(); s++) {
 
-        std::vector <Vertex> vertexData;  // pos(3float), normal(3float), color(3float)
+
 
         int materialId, lastMaterialId = 0;
 
@@ -260,42 +262,42 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
         }
 
-
-        // populate vertexData and indices from sceneNodes
-        for (int i = 0; i < sceneNodes.size(); i++) {
-            for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
-                Vertex v;
-                memcpy((void *) &v, (void *) &sceneNodes[i].vertexData[j], sizeof(Vertex));
-                vertexData.push_back(v);
-                indices.push_back(indices.size());
-            }
-            delete[] sceneNodes[i].vertexData;
-        }
-
-
-        glGenVertexArrays(1, &sceneVAO);
-        glBindVertexArray(sceneVAO);
-        glGenBuffers(1, &sceneVBO);
-        glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
-        glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(Vertex), &vertexData[0],
-                     GL_STATIC_DRAW);
-
-        // vertex attribute
-        glEnableVertexAttribArray(VERTEX_INDEX);
-        glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
-
-        // normal attribute
-        glEnableVertexAttribArray(NORMAL_INDEX);
-        glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
-                              (void *) (sizeof(float) * 3));
-
-
-        glGenBuffers(1, &ibo);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint) * indices.size(), &indices[0],
-                     GL_STATIC_DRAW);
-
     }
+
+
+    // populate vertexData and indices from sceneNodes
+    for (int i = 0; i < sceneNodes.size(); i++) {
+        for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
+            Vertex v;
+            memcpy((void *) &v, (void *) &sceneNodes[i].vertexData[j], sizeof(Vertex));
+            vertexData.push_back(v);
+            indices.push_back(indices.size());
+        }
+        delete[] sceneNodes[i].vertexData;
+    }
+
+
+    glGenVertexArrays(1, &sceneVAO);
+    glBindVertexArray(sceneVAO);
+    glGenBuffers(1, &sceneVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
+    glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(Vertex), &vertexData[0],
+                 GL_STATIC_DRAW);
+
+    // vertex attribute
+    glEnableVertexAttribArray(VERTEX_INDEX);
+    glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
+
+    // normal attribute
+    glEnableVertexAttribArray(NORMAL_INDEX);
+    glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                          (void *) (sizeof(float) * 3));
+
+
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint) * indices.size(), &indices[0],
+                 GL_STATIC_DRAW);
 
 
     //plane vertex buffer when using FBOS
@@ -365,20 +367,3 @@ Renderer::~Renderer() {
 
 }
 
-glm::mat4 cageMatrix
-        = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
-          rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
-          rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
-          scale(glm::vec3(.10f, .10f, .10f));
-
-glm::mat4 bikeMatrix
-        = glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
-          glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-          glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-          glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
-
-glm::mat4 sponzaMatrix
-        = glm::translate(glm::vec3(-0.01f, -1.0f, 0.0f)) *
-          glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-          //glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-          glm::scale(glm::vec3(0.1f, 0.1f, 0.1f));
