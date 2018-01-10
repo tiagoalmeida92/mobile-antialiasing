@@ -34,9 +34,9 @@ std::string GetFileName(std::string fileName) {
     return onlyName;
 }
 
-double now_ms() {
-    struct timespec res;
-    clock_gettime(CLOCK_REALTIME, &res);
-    return 1000.0 * res.tv_sec + (double) res.tv_nsec / 1e6;
+int64_t getTimeNs() {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (int64_t) (now.tv_sec*1000000000ull + now.tv_nsec);
 }
 

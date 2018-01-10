@@ -5,7 +5,7 @@
 static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 
-static const double ANIMATION_TIME = 10000;
+static const float ANIMATION_TIME = 1000.0f;
 
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA
@@ -101,12 +101,19 @@ void Renderer::drawScene() {
     }
 
     if(movingCamera){
-        double current = now_ms();
-        double delta = current - last_time;
-        last_time = current;
-        double step = 360.0f / ANIMATION_TIME;
-        current_animation_angle += delta * step;
-        modelMatrix *= glm::rotate(current_animation_angle, glm::vec3(0, 1, 0));
+        int64_t nowNs = getTimeNs();
+        if(last_frame_ns > 0) {
+            float dt = float(nowNs - last_frame_ns) * 0.000000001f;
+
+            float step = 360.0f / ANIMATION_TIME;
+            current_animation_angle += dt * step;
+            if(current_animation_angle > 360){
+                current_animation_angle = 0;
+            }
+            LOGD("Current angle %f", current_animation_angle);
+            modelMatrix = modelMatrix * glm::rotate(current_animation_angle, glm::vec3(0, 1, 0));
+        }
+        last_frame_ns = nowNs;
     }
 
     phongShader->setMat4("Model", modelMatrix);

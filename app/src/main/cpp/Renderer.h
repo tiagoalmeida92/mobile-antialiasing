@@ -76,7 +76,7 @@ private:
     unsigned aaTechnique;
     std::string shader;
     std::string model;
-    double last_time;
+    int64_t last_frame_ns = 0;
 
     std::vector<SceneNode> sceneNodes;
     std::vector<GLuint> indices;
@@ -89,10 +89,10 @@ private:
 
 
     glm::mat4 cageMatrix
-            = translate(glm::vec3(-1.0f, -1.0f, -5.0f)) *
-              rotate(glm::radians(-90.0f), glm::vec3(1, 0, 0)) *
+            = translate(glm::vec3(-0.0f, -0.0f, -0.0f)) *
+              rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
               rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
-              scale(glm::vec3(.10f, .10f, .10f));
+              scale(glm::vec3(.04f, .04f, .04f));
 
     glm::mat4 bikeMatrix
             = glm::translate(glm::vec3(-0.5f, -1.0f, 0.0f)) *
