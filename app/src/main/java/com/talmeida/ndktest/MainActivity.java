@@ -2,10 +2,13 @@ package com.talmeida.ndktest;
 
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
 public class MainActivity extends AppCompatActivity {
 
     private GLES3JNIView mView;
+    private TextView mFpsCounter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -14,8 +17,13 @@ public class MainActivity extends AppCompatActivity {
         int algorithm = getIntent().getIntExtra("algorithm", 0);
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", true);
-        mView = new GLES3JNIView(getApplication(), algorithm, model, animate);
-        setContentView(mView);
+        FrameLayout frameLayout = new FrameLayout(this);
+        mView = new GLES3JNIView(this, algorithm, model, animate);
+        frameLayout.addView(mView);
+        mFpsCounter = new TextView(this);
+        mFpsCounter.setPadding(50, 50, 0, 0);
+        frameLayout.addView(mFpsCounter);
+        setContentView(frameLayout);
     }
 
     @Override
@@ -28,6 +36,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         mView.onPause();
+    }
+
+    public void setFPS(final int fps){
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                mFpsCounter.setText(fps + " FPS");
+            }
+        });
+
     }
 
 }

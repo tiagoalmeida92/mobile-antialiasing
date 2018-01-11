@@ -110,7 +110,7 @@ void Renderer::drawScene() {
             if(current_animation_angle > 360){
                 current_animation_angle = 0;
             }
-            LOGD("Current angle %f", current_animation_angle);
+            //LOGD("Current angle %f", current_animation_angle);
             modelMatrix = modelMatrix * glm::rotate(current_animation_angle, glm::vec3(0, 1, 0));
         }
         last_frame_ns = nowNs;

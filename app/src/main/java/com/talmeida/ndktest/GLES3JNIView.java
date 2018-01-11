@@ -3,7 +3,6 @@ package com.talmeida.ndktest;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
-import android.util.Log;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -15,7 +14,7 @@ class GLES3JNIView extends GLSurfaceView {
     private String mModel = "bike_poly";
     private int mAaTechnique = 0;
 
-    private Context mContext;
+    private MainActivity mContext;
 
     public GLES3JNIView(Context context) {
         super(context);
@@ -27,7 +26,7 @@ class GLES3JNIView extends GLSurfaceView {
         init(context);
     }
 
-    public GLES3JNIView(Context context, int algorithm, String model, boolean animate) {
+    public GLES3JNIView(MainActivity context, int algorithm, String model, boolean animate) {
         super(context);
         mAaTechnique = algorithm;
         mModel = model;
@@ -36,7 +35,7 @@ class GLES3JNIView extends GLSurfaceView {
     }
 
     private void init(Context context) {
-        mContext = context;
+        mContext = (MainActivity) context;
 
         if(mAaTechnique == MSAA) {
             setEGLConfigChooser(new MultisampleConfigChooser());
@@ -76,7 +75,8 @@ class GLES3JNIView extends GLSurfaceView {
         public void logFrame() {
             frames++;
             if(System.nanoTime() - startTime >= 1000000000) {
-                Log.d("FPSCounter", "fps: " + frames);
+                //Log.d("FPSCounter", "fps: " + frames);
+                mContext.setFPS(frames);
                 frames = 0;
                 startTime = System.nanoTime();
             }
