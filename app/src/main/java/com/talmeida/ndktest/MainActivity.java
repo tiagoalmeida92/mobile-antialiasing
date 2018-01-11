@@ -13,7 +13,8 @@ public class MainActivity extends AppCompatActivity {
 
         int algorithm = getIntent().getIntExtra("algorithm", 0);
         String model = getIntent().getStringExtra("model");
-        mView = new GLES3JNIView(getApplication(), algorithm, model);
+        boolean animate = getIntent().getBooleanExtra("animate", true);
+        mView = new GLES3JNIView(getApplication(), algorithm, model, animate);
         setContentView(mView);
     }
 

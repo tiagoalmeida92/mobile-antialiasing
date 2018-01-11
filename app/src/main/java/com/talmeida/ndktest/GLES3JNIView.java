@@ -11,6 +11,7 @@ import javax.microedition.khronos.opengles.GL10;
 class GLES3JNIView extends GLSurfaceView {
 
     public static final int MSAA = 2;
+    private boolean mAnimate;
     private String mModel = "bike_poly";
     private int mAaTechnique = 0;
 
@@ -26,10 +27,11 @@ class GLES3JNIView extends GLSurfaceView {
         init(context);
     }
 
-    public GLES3JNIView(Context context, int algorithm, String model) {
+    public GLES3JNIView(Context context, int algorithm, String model, boolean animate) {
         super(context);
         mAaTechnique = algorithm;
         mModel = model;
+        mAnimate = animate;
         init(context);
     }
 
@@ -56,7 +58,7 @@ class GLES3JNIView extends GLSurfaceView {
     private class Renderer implements GLSurfaceView.Renderer {
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {
             String pathToInternalDir = mContext.getFilesDir().getAbsolutePath();
-            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique, mModel);
+            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique, mModel, mAnimate);
         }
 
         public void onSurfaceChanged(GL10 gl, int width, int height) {

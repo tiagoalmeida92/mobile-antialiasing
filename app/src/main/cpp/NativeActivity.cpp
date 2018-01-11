@@ -1,4 +1,3 @@
-
 #include "NativeActivity.h"
 #include "Renderer.h"
 
@@ -7,14 +6,14 @@ MyJNIHelper *gHelperObject = NULL;
 
 extern "C" {
 JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jstring model);
+Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jstring model, jboolean animate);
 JNIEXPORT void JNICALL
 Java_com_talmeida_ndktest_GLES3JNILib_resize(JNIEnv *env, jobject obj, jint width, jint height);
 JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj);
 };
 
 JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint aaTechnique, jstring model) {
+Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint aaTechnique, jstring model, jboolean animate) {
 
     if (renderer) {
         delete renderer;
@@ -39,7 +38,7 @@ Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject ass
         RendererOptions options;
         options.aaTechnique = aaTechnique;
         options.model = std::string(modelStr);
-        options.movingCamera = true; //TODO
+        options.movingCamera = animate;
         renderer = createRenderer(options);
         env->ReleaseStringUTFChars(model, modelStr);
     } else {
