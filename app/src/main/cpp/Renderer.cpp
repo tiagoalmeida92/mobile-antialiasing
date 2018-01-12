@@ -16,6 +16,7 @@ static int const SSAA_FACTOR = 2; // SSAA 4x
 Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
+    last_frame_ns = 0;
     camera = new Camera(45, 5, 1.0f, 1000);
 
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
@@ -98,16 +99,18 @@ void Renderer::drawScene() {
         modelMatrix = cageMatrix;
     } else if (model.compare("sponza") == 0) {
         modelMatrix = sponzaMatrix;
+    } else if(model.compare("hairball") == 0){
+        modelMatrix = hairBallMatrix;
     }
 
-    if(movingCamera){
+    if (movingCamera) {
         int64_t nowNs = getTimeNs();
-        if(last_frame_ns > 0) {
+        if (last_frame_ns > 0) {
             float dt = float(nowNs - last_frame_ns) * 0.000000001f;
 
             float step = 360.0f / ANIMATION_TIME;
             current_animation_angle += dt * step;
-            if(current_animation_angle > 360){
+            if (current_animation_angle > 360) {
                 current_animation_angle = 0;
             }
             //LOGD("Current angle %f", current_animation_angle);
@@ -133,7 +136,13 @@ void Renderer::drawScene() {
     glEnableVertexAttribArray(NORMAL_INDEX);
     for (int i = 0; i < sceneNodes.size(); ++i) {
         SceneNode &object = sceneNodes[i];
-        setMaterial(materials[object.material_id]);
+        if (materials.size() > 0) {
+            setMaterial(materials[object.material_id]);
+        } else {
+            tinyobj::material_t material = getDefaultMaterial();
+
+            setMaterial(material);
+        }
         glDrawRangeElements(GL_TRIANGLES, object.startPosition, object.endPosition,
                             (object.endPosition - object.startPosition), GL_UNSIGNED_INT,
                             (void *) (object.startPosition * sizeof(GLuint)));
@@ -205,13 +214,15 @@ void Renderer::resize(int w, int h) {
 
 void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
+    if(sceneNodes.size() > 0){
+        return;
+    }
+
     GLuint startPosition = 0;
 
-    std::vector <Vertex> vertexData;  // pos(3float), normal(3float), color(3float)
+    std::vector<Vertex> vertexData;  // pos(3float), normal(3float), color(3float)
 
     for (size_t s = 0; s < shapes.size(); s++) {
-
-
 
         int materialId, lastMaterialId = 0;
 
@@ -249,9 +260,6 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
                 tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
                 tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
-                tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
-                tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
-
                 vertex.vertex[0] = vx;
                 vertex.vertex[1] = vy;
                 vertex.vertex[2] = vz;
@@ -259,10 +267,15 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 vertex.normal[0] = nx;
                 vertex.normal[1] = ny;
                 vertex.normal[2] = nz;
-
-                vertex.textureCoordinate[0] = tx;
-                vertex.textureCoordinate[1] = ty;
-
+//                if (idx.texcoord_index > 0) {
+//                    tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
+//                    tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
+//                    vertex.textureCoordinate[0] = tx;
+//                    vertex.textureCoordinate[1] = ty;
+//                }else{
+//                    vertex.textureCoordinate[0] = 0.0f;
+//                    vertex.textureCoordinate[1] = 0.0f;
+//                }
                 vertexData.push_back(vertex);
             }
             index_offset += 3;
@@ -304,6 +317,8 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
     glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(Vertex), &vertexData[0],
                  GL_STATIC_DRAW);
+
+    vertexData.clear();
 
     // vertex attribute
     glEnableVertexAttribArray(VERTEX_INDEX);
@@ -366,6 +381,25 @@ void Renderer::setMaterial(tinyobj::material_t &material) {
     phongShader->setVec3("material.diffuse", glm::vec3(diffx, diffy, diffz));
     phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
     phongShader->setFloat("material.shininess", material.shininess);
+}
+
+tinyobj::material_t Renderer::getDefaultMaterial() {
+    tinyobj::material_t material = tinyobj::material_t();
+    material.ambient[0] = 0.117f;
+    material.ambient[1] = 0.117f;
+    material.ambient[2] = 0.117f;
+
+    material.diffuse[0] = 1;
+    material.diffuse[1] = 1;
+    material.diffuse[2] = 1;
+
+    material.specular[0] = 0;
+    material.specular[1] = 0;
+    material.specular[2] = 0;
+
+    material.shininess = 7.84f;
+
+    return material;
 }
 
 Renderer::~Renderer() {

@@ -22,6 +22,7 @@ public class MainActivity extends AppCompatActivity {
         frameLayout.addView(mView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
+        mFpsCounter.setText("Loading 3D model...");
         frameLayout.addView(mFpsCounter);
         setContentView(frameLayout);
     }

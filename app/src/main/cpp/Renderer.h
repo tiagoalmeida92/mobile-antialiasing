@@ -28,7 +28,7 @@ struct RendererOptions {
 struct Vertex {
     GLfloat vertex[3];
     GLfloat normal[3];
-    GLfloat textureCoordinate[2];
+//    GLfloat textureCoordinate[2];
 };
 
 struct SceneNode {
@@ -55,6 +55,7 @@ private:
 
     void createBuffers(tinyobj::attrib_t param);
     void setMaterial(tinyobj::material_t &param);
+    tinyobj::material_t getDefaultMaterial();
     void drawScene();
 
     const EGLContext mEglContext;
@@ -76,7 +77,7 @@ private:
     unsigned aaTechnique;
     std::string shader;
     std::string model;
-    int64_t last_frame_ns = 0;
+    int64_t last_frame_ns;
 
     std::vector<SceneNode> sceneNodes;
     std::vector<GLuint> indices;
@@ -99,6 +100,12 @@ private:
               glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
+
+    glm::mat4 hairBallMatrix
+            = glm::translate(glm::vec3(-0.0f, -0.0f, 0.0f)) *
+              glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              glm::scale(glm::vec3(0.3f, 0.3f, 0.3f));
 
     glm::mat4 sponzaMatrix
             = glm::translate(glm::vec3(1.0f, -9.0f, 3.5f)) *
