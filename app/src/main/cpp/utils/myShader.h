@@ -48,6 +48,8 @@ public:
     void setMat3(const std::string &name, glm::mat3 mat);
 
     void setInt(const std::string &name, int value);
+
+    void setBool(std::string name, bool value);
 };
 
 

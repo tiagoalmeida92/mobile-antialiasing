@@ -1,9 +1,11 @@
-#define TINYOBJLOADER_IMPLEMENTATION // define this in only *one* .cc
+#define TINYOBJLOADER_IMPLEMENTATION
+#define STB_IMAGE_IMPLEMENTATION
 
 #include "Renderer.h"
 
 static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
+static const int TEXCOORDS_INDEX = 2;
 
 static const float ANIMATION_TIME = 1000.0f;
 
@@ -99,7 +101,7 @@ void Renderer::drawScene() {
         modelMatrix = cageMatrix;
     } else if (model.compare("sponza") == 0) {
         modelMatrix = sponzaMatrix;
-    } else if(model.compare("hairball") == 0){
+    } else if (model.compare("hairball") == 0) {
         modelMatrix = hairBallMatrix;
     }
 
@@ -134,14 +136,14 @@ void Renderer::drawScene() {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
     glEnableVertexAttribArray(VERTEX_INDEX);
     glEnableVertexAttribArray(NORMAL_INDEX);
+    glEnableVertexAttribArray(TEXCOORDS_INDEX);
     for (int i = 0; i < sceneNodes.size(); ++i) {
         SceneNode &object = sceneNodes[i];
         if (materials.size() > 0) {
-            setMaterial(materials[object.material_id]);
+            setMaterial(materials[object.material_id], object);
         } else {
             tinyobj::material_t material = getDefaultMaterial();
-
-            setMaterial(material);
+            setMaterial(material, object);
         }
         glDrawRangeElements(GL_TRIANGLES, object.startPosition, object.endPosition,
                             (object.endPosition - object.startPosition), GL_UNSIGNED_INT,
@@ -152,6 +154,7 @@ void Renderer::drawScene() {
 
     glDisableVertexAttribArray(VERTEX_INDEX);
     glDisableVertexAttribArray(NORMAL_INDEX);
+    glDisableVertexAttribArray(TEXCOORDS_INDEX);
 }
 
 bool Renderer::init() {
@@ -214,7 +217,7 @@ void Renderer::resize(int w, int h) {
 
 void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
-    if(sceneNodes.size() > 0){
+    if (sceneNodes.size() > 0) {
         return;
     }
 
@@ -267,15 +270,15 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 vertex.normal[0] = nx;
                 vertex.normal[1] = ny;
                 vertex.normal[2] = nz;
-//                if (idx.texcoord_index > 0) {
-//                    tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
-//                    tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
-//                    vertex.textureCoordinate[0] = tx;
-//                    vertex.textureCoordinate[1] = ty;
-//                }else{
-//                    vertex.textureCoordinate[0] = 0.0f;
-//                    vertex.textureCoordinate[1] = 0.0f;
-//                }
+                if (idx.texcoord_index > 0) {
+                    tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
+                    tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
+                    vertex.textureCoordinate[0] = tx;
+                    vertex.textureCoordinate[1] = ty;
+                } else {
+                    vertex.textureCoordinate[0] = 0.0f;
+                    vertex.textureCoordinate[1] = 0.0f;
+                }
                 vertexData.push_back(vertex);
             }
             index_offset += 3;
@@ -296,6 +299,16 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
         }
 
+    }
+
+    //Load textures
+
+    for (int i = 0; i < sceneNodes.size(); i++) {
+        if (materials.size() > 0 && sceneNodes[i].material_id > 0) {
+            std::string diffuseTextureName = materials[sceneNodes[i].material_id].diffuse_texname;
+            if (diffuseTextureName.size() > 0)
+                addTexture(diffuseTextureName, &sceneNodes[i].diffuseTextureId);
+        }
     }
 
 
@@ -329,6 +342,10 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
     glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 3));
 
+    //texcoords attribute
+    glEnableVertexAttribArray(TEXCOORDS_INDEX);
+    glVertexAttribPointer(TEXCOORDS_INDEX, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)(sizeof(float) * 6));
+
 
     glGenBuffers(1, &ibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
@@ -361,9 +378,37 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                           (void *) (2 * sizeof(float)));
 
 
+
 }
 
-void Renderer::setMaterial(tinyobj::material_t &material) {
+
+void Renderer::addTexture(std::string textureName, GLuint *textureId) {
+    bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName,
+                                                                   textureName);
+    if (!isFilePresent) {
+        return;
+    }
+    stbi_set_flip_vertically_on_load(true);
+    int width, height, nrChannels;
+    unsigned char *data = stbi_load(textureName.c_str(), &width, &height, &nrChannels, 0);
+
+    glGenTextures(1, textureId);
+    glBindTexture(GL_TEXTURE_2D, *textureId);
+    // set the texture wrapping/filtering options (on the currently bound texture object)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    if(data) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+//        glGenerateMipmap(GL_TEXTURE_2D);
+    }else{
+        LOGD("Image load failed %s", textureName.c_str());
+    }
+    stbi_image_free(data);
+
+}
+
+
+void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
 
     tinyobj::real_t ambx = material.ambient[0];
     tinyobj::real_t amby = material.ambient[1];
@@ -376,6 +421,14 @@ void Renderer::setMaterial(tinyobj::material_t &material) {
     tinyobj::real_t specx = material.specular[0];
     tinyobj::real_t specy = material.specular[1];
     tinyobj::real_t specz = material.specular[2];
+
+    if(material.diffuse_texname.size() > 0){
+        phongShader->setBool("material.hasDiffuseTexture", true);
+        phongShader->setInt("material.diffuseTexture", 0);
+        glBindTexture(GL_TEXTURE_2D, node.diffuseTextureId);
+    }else{
+        phongShader->setBool("material.hasDiffuseTexture", false);
+    }
 
     phongShader->setVec3("material.ambient", glm::vec3(ambx, amby, ambz));
     phongShader->setVec3("material.diffuse", glm::vec3(diffx, diffy, diffz));

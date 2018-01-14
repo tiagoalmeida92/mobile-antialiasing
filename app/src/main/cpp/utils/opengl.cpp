@@ -9,7 +9,7 @@ bool checkGlError(const char *funcName) {
     GLint err = glGetError();
     if (err != GL_NO_ERROR) {
         LOGE("GL error after %s(): 0x%08x\n", funcName, err);
-        return true;
+        exit(0);
     }
     return false;
 }

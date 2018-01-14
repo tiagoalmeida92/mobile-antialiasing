@@ -14,7 +14,10 @@
 #include "utils/logger.h"
 #include "utils/myJNIHelper.h"
 #include "utils/myShader.h"
+
 #include "utils/tiny_obj_loader.h"
+#include "utils/stb_image.h"
+
 
 #include "Camera.h"
 #include "FrameBuffer.h"
@@ -28,7 +31,7 @@ struct RendererOptions {
 struct Vertex {
     GLfloat vertex[3];
     GLfloat normal[3];
-//    GLfloat textureCoordinate[2];
+    GLfloat textureCoordinate[2];
 };
 
 struct SceneNode {
@@ -37,6 +40,7 @@ struct SceneNode {
     Vertex *vertexData;
     GLuint startPosition;
     GLuint endPosition;
+    GLuint diffuseTextureId;
 };
 
 class Renderer {
@@ -54,7 +58,8 @@ public:
 private:
 
     void createBuffers(tinyobj::attrib_t param);
-    void setMaterial(tinyobj::material_t &param);
+    void addTexture(std::string textureName, GLuint *textureId);
+    void setMaterial(tinyobj::material_t &param, SceneNode &node);
     tinyobj::material_t getDefaultMaterial();
     void drawScene();
 
@@ -114,6 +119,8 @@ private:
               glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
     float current_animation_angle;
+
+
 };
 
 extern Renderer *createRenderer(RendererOptions);

@@ -11,7 +11,7 @@ class GLES3JNIView extends GLSurfaceView {
 
     public static final int MSAA = 2;
     private boolean mAnimate;
-    private String mModel = "bike_poly";
+    private String mModel;
     private int mAaTechnique = 0;
 
     private MainActivity mContext;
