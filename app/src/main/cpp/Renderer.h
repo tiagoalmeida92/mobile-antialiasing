@@ -41,6 +41,7 @@ struct SceneNode {
     GLuint startPosition;
     GLuint endPosition;
     GLuint diffuseTextureId;
+    GLuint specularTextureId;
 };
 
 class Renderer {
