@@ -19,20 +19,14 @@ public class MainActivity extends AppCompatActivity {
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", true);
         FrameLayout frameLayout = new FrameLayout(this);
-        mView = new GLES3JNIView(this, algorithm, model, animate);
+        mView = new GLES3JNIView(this, algorithm, model == null ? "sponza" : model, animate);
         frameLayout.addView(mView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
 //        mFpsCounter.setText("Loading 3D model...");
         frameLayout.addView(mFpsCounter);
-        frameLayout.setBackgroundColor(ContextCompat.getColor(this,android.R.color.white));
+        frameLayout.setBackgroundColor(ContextCompat.getColor(this, android.R.color.white));
         setContentView(frameLayout);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        mView.onResume();
     }
 
     @Override
@@ -41,7 +35,13 @@ public class MainActivity extends AppCompatActivity {
         mView.onPause();
     }
 
-    public void setFPS(final int fps){
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mView.onResume();
+    }
+
+    public void setFPS(final int fps) {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
