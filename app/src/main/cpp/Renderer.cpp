@@ -386,6 +386,7 @@ void Renderer::addTexture(std::string textureName, GLuint *textureId) {
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName,
                                                                    textureName);
     if (!isFilePresent) {
+        LOGD("Texture file not found %s", textureName.c_str());
         return;
     }
     stbi_set_flip_vertically_on_load(true);

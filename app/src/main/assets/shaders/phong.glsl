@@ -9,10 +9,13 @@ in vec2 TexCoords;
 uniform vec3 viewPos;
 
 struct Material {
+    vec3 ambient;
+
     bool hasDiffuseTexture;
     sampler2D diffuseTexture;
-    vec3 ambient;
     vec3 diffuse;
+//    bool hasSpecularTexture;
+//    sampler2D specularTexture;
     vec3 specular;
     float shininess;
 };
@@ -30,7 +33,6 @@ uniform Light light;
 
 void main()
 {
-
     // ambient
     vec3 ambient;
      if(material.hasDiffuseTexture){

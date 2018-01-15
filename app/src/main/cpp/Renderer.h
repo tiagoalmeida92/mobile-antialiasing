@@ -115,7 +115,7 @@ private:
     glm::mat4 sponzaMatrix
             = glm::translate(glm::vec3(1.0f, -9.0f, 3.5f)) *
               glm::rotate(glm::radians(5.0f), glm::vec3(1, 0, 0)) *
-              glm::rotate(glm::radians(80.0f), glm::vec3(0, 1, 0)) *
+              glm::rotate(glm::radians(90.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
     float current_animation_angle;
