@@ -7,10 +7,11 @@
         <item>FXAA</item>
     </string-array>
     <string-array name="models_3d">
+        <item>sponza</item>
+        <item>dabrovic-sponza</item>
         <item>bike</item>
+        <item>hairball</item>
         <item>cage</item>
         <item>cube</item>
-        <item>hairball</item>
-        <item>sponza</item>
     </string-array>
 </resources>
