@@ -104,6 +104,8 @@ void Renderer::drawScene() {
         modelMatrix = sponzaMatrix;
     } else if (model.compare("hairball") == 0) {
         modelMatrix = hairBallMatrix;
+    } else if(model.compare("dabrovic-sponza") == 0){
+//        modelMatrix = dabrovicMatrix; TODO
     }
 
     if (movingCamera) {
@@ -261,16 +263,25 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 tinyobj::real_t vx = attrib.vertices[3 * idx.vertex_index + 0];
                 tinyobj::real_t vy = attrib.vertices[3 * idx.vertex_index + 1];
                 tinyobj::real_t vz = attrib.vertices[3 * idx.vertex_index + 2];
-                tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
-                tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
-                tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
+
                 vertex.vertex[0] = vx;
                 vertex.vertex[1] = vy;
                 vertex.vertex[2] = vz;
 
-                vertex.normal[0] = nx;
-                vertex.normal[1] = ny;
-                vertex.normal[2] = nz;
+                if(idx.normal_index > 0){
+                    tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
+                    tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
+                    tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
+
+                    vertex.normal[0] = nx;
+                    vertex.normal[1] = ny;
+                    vertex.normal[2] = nz;
+                }else{
+                    vertex.normal[0] = 0;
+                    vertex.normal[1] = 0;
+                    vertex.normal[2] = 0;
+                }
+
                 if (idx.texcoord_index > 0) {
                     tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
                     tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
