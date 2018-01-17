@@ -104,8 +104,6 @@ void Renderer::drawScene() {
         modelMatrix = sponzaMatrix;
     } else if (model.compare("hairball") == 0) {
         modelMatrix = hairBallMatrix;
-    } else if(model.compare("dabrovic-sponza") == 0){
-//        modelMatrix = dabrovicMatrix; TODO
     }
 
     if (movingCamera) {
@@ -268,7 +266,7 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                 vertex.vertex[1] = vy;
                 vertex.vertex[2] = vz;
 
-                if(idx.normal_index > 0){
+                if (idx.normal_index > 0) {
                     tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
                     tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
                     tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
@@ -276,7 +274,7 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                     vertex.normal[0] = nx;
                     vertex.normal[1] = ny;
                     vertex.normal[2] = nz;
-                }else{
+                } else {
                     vertex.normal[0] = 0;
                     vertex.normal[1] = 0;
                     vertex.normal[2] = 0;
@@ -359,7 +357,8 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
 
     //texcoords attribute
     glEnableVertexAttribArray(TEXCOORDS_INDEX);
-    glVertexAttribPointer(TEXCOORDS_INDEX, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)(sizeof(float) * 6));
+    glVertexAttribPointer(TEXCOORDS_INDEX, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                          (void *) (sizeof(float) * 6));
 
 
     glGenBuffers(1, &ibo);
@@ -393,7 +392,6 @@ void Renderer::createBuffers(tinyobj::attrib_t attrib) {
                           (void *) (2 * sizeof(float)));
 
 
-
 }
 
 
@@ -413,10 +411,10 @@ void Renderer::addTexture(std::string textureName, GLuint *textureId) {
     // set the texture wrapping/filtering options (on the currently bound texture object)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    if(data) {
+    if (data) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 //        glGenerateMipmap(GL_TEXTURE_2D);
-    }else{
+    } else {
         LOGD("Image load failed %s", textureName.c_str());
     }
     stbi_image_free(data);
@@ -438,23 +436,23 @@ void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
     tinyobj::real_t specy = material.specular[1];
     tinyobj::real_t specz = material.specular[2];
 
-    if(material.diffuse_texname.size() > 0){
+    if (material.diffuse_texname.size() > 0) {
         phongShader->setBool("material.hasDiffuseTexture", true);
         phongShader->setInt("material.diffuseTexture", 0);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, node.diffuseTextureId);
-    }else{
+    } else {
         phongShader->setBool("material.hasDiffuseTexture", false);
         phongShader->setVec3("material.diffuse", glm::vec3(diffx, diffy, diffz));
     }
-    if(material.specular_texname.size() > 0){
+    if (material.specular_texname.size() > 0) {
 //        phongShader->setBool("material.hasSpecularTexture", true);
 //        phongShader->setInt("material.specularTexture", 0);
 //        glActiveTexture(GL_TEXTURE1);
 //        glBindTexture(GL_TEXTURE_2D, node.specularTextureId);
         phongShader->setBool("material.hasSpecularTexture", false);
         phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
-    }else{
+    } else {
         phongShader->setBool("material.hasSpecularTexture", false);
         phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
     }
