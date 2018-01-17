@@ -44,7 +44,7 @@ void main()
     // diffuse
     vec3 norm = normalize(Normal);
     vec3 lightDir = normalize(light.position - FragPos);
-    float diff = max(dot(norm, lightDir), 0.7); //min diffuse 0.7 (should be 0)
+    float diff = max(dot(norm, lightDir), 0.0); //min diffuse 0.7 (should be 0)
     vec3 diffuse;
     if(material.hasDiffuseTexture){
         diffuse = light.diffuse * diff * vec3(texture(material.diffuseTexture, TexCoords));
