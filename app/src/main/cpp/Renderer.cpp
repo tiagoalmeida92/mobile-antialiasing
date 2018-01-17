@@ -500,15 +500,38 @@ Renderer::~Renderer() {
      * If the context exists, it must be current. This only happens when we're
      * cleaning up after a failed init().
      */
-
+    LOGD("~Renderer()");
     if (frameBuffer) {
         frameBuffer->destroy();
         delete frameBuffer;
     }
+    //scene
+    glBindVertexArray(sceneVAO);
+    glDisableVertexAttribArray(VERTEX_INDEX);
+    glDisableVertexAttribArray(NORMAL_INDEX);
+    glDisableVertexAttribArray(TEXCOORDS_INDEX);
+    glDeleteBuffers(1, &sceneVBO);
+    glDeleteVertexArrays(1, &sceneVAO);
+    //Quad
+    glBindVertexArray(quadVAO);
+    glDisableVertexAttribArray(0);
+    glDisableVertexAttribArray(1);
+    glDeleteBuffers(1, &quadVBO);
+    glDeleteVertexArrays(1, &quadVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    for(std::map<std::string, GLuint>::const_iterator it = textureCache.begin(); it != textureCache.end(); ++it){
+        glDeleteTextures(1, &it->second);
+    }
+
     if (phongShader && screenShader) {
         delete phongShader;
         delete screenShader;
     }
+
+
 
 
 }
