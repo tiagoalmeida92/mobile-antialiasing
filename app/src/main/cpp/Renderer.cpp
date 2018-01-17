@@ -170,7 +170,10 @@ bool Renderer::init() {
     if (isMtlFilePresent) {
         mtlFile = mtlFile.substr(0, mtlFile.find_last_of("\\/") + 1);
     }
+
+
     tinyobj::attrib_t attrib;
+    std::vector<tinyobj::shape_t> shapes;
 
     std::string err;
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, objFile.c_str(),
@@ -189,7 +192,7 @@ bool Renderer::init() {
     LOGD("# of materials = %d", (int) materials.size());
     LOGD("# of shapes    = %d", (int) shapes.size());
 
-    createBuffers(attrib);
+    createBuffers(attrib, shapes);
 
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/phong.glsl";
@@ -216,7 +219,7 @@ void Renderer::resize(int w, int h) {
     LOGD("Resize %d x %d", w, h);
 }
 
-void Renderer::createBuffers(tinyobj::attrib_t attrib) {
+void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::shape_t>& shapes) {
 
     if (sceneNodes.size() > 0) {
         return;

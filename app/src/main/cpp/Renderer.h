@@ -41,7 +41,7 @@ struct SceneNode {
     GLuint startPosition;
     GLuint endPosition;
     GLuint diffuseTextureId;
-    GLuint specularTextureId;
+    //GLuint specularTextureId;
 };
 
 class Renderer {
@@ -58,7 +58,7 @@ public:
 
 private:
 
-    void createBuffers(tinyobj::attrib_t param);
+    void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
     void addTexture(std::string textureName, GLuint *textureId);
     void setMaterial(tinyobj::material_t &param, SceneNode &node);
     tinyobj::material_t getDefaultMaterial();
@@ -67,8 +67,6 @@ private:
     const EGLContext mEglContext;
     glm::vec4 background;
 
-    //Obj loading
-    std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
 
     bool movingCamera;
