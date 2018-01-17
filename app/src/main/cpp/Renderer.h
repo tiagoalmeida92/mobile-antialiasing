@@ -68,6 +68,7 @@ private:
     glm::vec4 background;
 
     std::vector<tinyobj::material_t> materials;
+    std::map<std::string, GLuint> textureCache;
 
     bool movingCamera;
     Camera *camera;
@@ -109,7 +110,7 @@ private:
             = glm::translate(glm::vec3(-0.0f, -0.0f, 0.0f)) *
               glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-              glm::scale(glm::vec3(0.3f, 0.3f, 0.3f));
+              glm::scale(glm::vec3(0.35f, 0.35f, 0.35f));
 
     glm::mat4 sponzaMatrix
             = glm::translate(glm::vec3(0.0f, -5.0f, 5.0f)) *

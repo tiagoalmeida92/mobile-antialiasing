@@ -227,7 +227,7 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
 
     GLuint startPosition = 0;
 
-    std::vector<Vertex> vertexData;  // pos(3float), normal(3float), color(3float)
+    std::vector<Vertex> vertexData;  // pos(3float), normal(3float), tx(2float)
 
     for (size_t s = 0; s < shapes.size(); s++) {
 
@@ -269,7 +269,7 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
                 vertex.vertex[1] = vy;
                 vertex.vertex[2] = vz;
 
-                if (idx.normal_index > 0) {
+                if (idx.normal_index * 3 < attrib.normals.size()) {
                     tinyobj::real_t nx = attrib.normals[3 * idx.normal_index + 0];
                     tinyobj::real_t ny = attrib.normals[3 * idx.normal_index + 1];
                     tinyobj::real_t nz = attrib.normals[3 * idx.normal_index + 2];
@@ -283,7 +283,7 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
                     vertex.normal[2] = 0;
                 }
 
-                if (idx.texcoord_index > 0) {
+                if (idx.texcoord_index * 2 < attrib.texcoords.size()) {
                     tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
                     tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
                     vertex.textureCoordinate[0] = tx;
@@ -399,12 +399,21 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
 
 
 void Renderer::addTexture(std::string textureName, GLuint *textureId) {
+
+    if (textureCache.find(textureName) != textureCache.end()){
+        *textureId = textureCache[textureName];
+        return;
+    }
+
+    std::string originalName = textureName;
+    
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName,
                                                                    textureName);
     if (!isFilePresent) {
         LOGD("Texture file not found %s", textureName.c_str());
         return;
     }
+    LOGD("Loading texture file %s", textureName.c_str());
     stbi_set_flip_vertically_on_load(true);
     int width, height, nrChannels;
     unsigned char *data = stbi_load(textureName.c_str(), &width, &height, &nrChannels, 0);
@@ -416,11 +425,12 @@ void Renderer::addTexture(std::string textureName, GLuint *textureId) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     if (data) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-//        glGenerateMipmap(GL_TEXTURE_2D);
     } else {
         LOGD("Image load failed %s", textureName.c_str());
     }
     stbi_image_free(data);
+
+    textureCache[originalName] = *textureId;
 
 }
 
@@ -499,7 +509,7 @@ Renderer::~Renderer() {
         delete phongShader;
         delete screenShader;
     }
-    //TODO destroy VAOs
+
 
 }
 
