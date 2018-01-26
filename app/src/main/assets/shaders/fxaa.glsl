@@ -7,7 +7,7 @@ const float EDGE_THRESHOLD_MIN = 0.0312;
 const float EDGE_THRESHOLD_MAX  = 0.125;
 
 out vec3 fragColor;
-in vec2 UV;
+in vec2 TexCoords;
 
 uniform sampler2D screenTexture;
 uniform vec2 inverseScreenSize;
@@ -26,16 +26,16 @@ float rgb2luma2(vec3 rgb){ //luma calculation and srgb conversion
 
 void main() {
     /* 1 */
-    vec3 colorCenter = texture(screenTexture,UV).rgb;
+    vec3 colorCenter = texture(screenTexture,TexCoords).rgb;
 
     // Luma at the current fragment
     float lumaCenter = rgb2luma(colorCenter);
 
     // Luma at the four direct neighbours of the current fragment.
-    float lumaDown = rgb2luma(textureOffset(screenTexture,UV,ivec2(0,-1)).rgb);
-    float lumaUp = rgb2luma(textureOffset(screenTexture,UV,ivec2(0,1)).rgb);
-    float lumaLeft = rgb2luma(textureOffset(screenTexture,UV,ivec2(-1,0)).rgb);
-    float lumaRight = rgb2luma(textureOffset(screenTexture,UV,ivec2(1,0)).rgb);
+    float lumaDown = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(0,-1)).rgb);
+    float lumaUp = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(0,1)).rgb);
+    float lumaLeft = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(-1,0)).rgb);
+    float lumaRight = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(1,0)).rgb);
 
     // Find the maximum and minimum luma around the current fragment.
     float lumaMin = min(lumaCenter,min(min(lumaDown,lumaUp),min(lumaLeft,lumaRight)));
@@ -52,10 +52,10 @@ void main() {
 
     /* 2 */
     // Query the 4 remaining corners lumas.
-    float lumaDownLeft = rgb2luma(textureOffset(screenTexture,UV,ivec2(-1,-1)).rgb);
-    float lumaUpRight = rgb2luma(textureOffset(screenTexture,UV,ivec2(1,1)).rgb);
-    float lumaUpLeft = rgb2luma(textureOffset(screenTexture,UV,ivec2(-1,1)).rgb);
-    float lumaDownRight = rgb2luma(textureOffset(screenTexture,UV,ivec2(1,-1)).rgb);
+    float lumaDownLeft = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(-1,-1)).rgb);
+    float lumaUpRight = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(1,1)).rgb);
+    float lumaUpLeft = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(-1,1)).rgb);
+    float lumaDownRight = rgb2luma(textureOffset(screenTexture,TexCoords,ivec2(1,-1)).rgb);
 
     // Combine the four edges lumas (using intermediary variables for future computations with the same values).
     float lumaDownUp = lumaDown + lumaUp;
@@ -104,7 +104,7 @@ void main() {
     }
 
     // Shift UV in the correct direction by half a pixel.
-    vec2 currentUv = UV;
+    vec2 currentUv = TexCoords;
     if(isHorizontal){
         currentUv.y += stepLength * 0.5;
     } else {
@@ -172,8 +172,8 @@ void main() {
 
     /* 7 */
     // Compute the distances to each extremity of the edge.
-    float distance1 = isHorizontal ? (UV.x - uv1.x) : (UV.y - uv1.y);
-    float distance2 = isHorizontal ? (uv2.x - UV.x) : (uv2.y - UV.y);
+    float distance1 = isHorizontal ? (TexCoords.x - uv1.x) : (TexCoords.y - uv1.y);
+    float distance2 = isHorizontal ? (uv2.x - TexCoords.x) : (uv2.y - TexCoords.y);
 
     // In which direction is the extremity of the edge closer ?
     bool isDirection1 = distance1 < distance2;
@@ -211,7 +211,7 @@ void main() {
 
     /*10*/
     // Compute the final UV coordinates.
-    vec2 finalUv = UV;
+    vec2 finalUv = TexCoords;
     if(isHorizontal){
         finalUv.y += finalOffset * stepLength;
     } else {
