@@ -10,12 +10,14 @@ public class MainActivity extends AppCompatActivity {
 
     private GLES3JNIView mView;
     private TextView mFpsCounter;
+    private String mTechnique;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         int algorithm = getIntent().getIntExtra("algorithm", 0);
+        mTechnique = getResources().getStringArray(R.array.aa_techniques)[algorithm];
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", false);
         FrameLayout frameLayout = new FrameLayout(this);
@@ -46,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                mFpsCounter.setText(fps + " FPS");
+                mFpsCounter.setText(mTechnique + " - " + fps + " FPS");
             }
         });
 
