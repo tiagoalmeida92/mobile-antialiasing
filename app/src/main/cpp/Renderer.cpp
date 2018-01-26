@@ -317,13 +317,13 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
     //Load textures
 
     for (int i = 0; i < sceneNodes.size(); i++) {
-        if (materials.size() > 0 && sceneNodes[i].material_id > 0) {
+        if (materials.size() > 0 && sceneNodes[i].material_id >= 0) {
             std::string diffuseTextureName = materials[sceneNodes[i].material_id].diffuse_texname;
             std::string specularTextureName = materials[sceneNodes[i].material_id].specular_texname;
             if (diffuseTextureName.size() > 0)
                 addTexture(diffuseTextureName, &sceneNodes[i].diffuseTextureId);
-//            if(specularTextureName.size() > 0)
-//                addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
+            if(specularTextureName.size() > 0)
+                addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
         }
     }
 
@@ -459,10 +459,10 @@ void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
         phongShader->setVec3("material.diffuse", glm::vec3(diffx, diffy, diffz));
     }
     if (material.specular_texname.size() > 0) {
-//        phongShader->setBool("material.hasSpecularTexture", true);
-//        phongShader->setInt("material.specularTexture", 0);
-//        glActiveTexture(GL_TEXTURE1);
-//        glBindTexture(GL_TEXTURE_2D, node.specularTextureId);
+        phongShader->setBool("material.hasSpecularTexture", true);
+        phongShader->setInt("material.specularTexture", 0);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, node.specularTextureId);
         phongShader->setBool("material.hasSpecularTexture", false);
         phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
     } else {

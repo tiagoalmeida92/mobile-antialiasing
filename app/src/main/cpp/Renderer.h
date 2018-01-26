@@ -41,7 +41,7 @@ struct SceneNode {
     GLuint startPosition;
     GLuint endPosition;
     GLuint diffuseTextureId;
-    //GLuint specularTextureId;
+    GLuint specularTextureId;
 };
 
 class Renderer {
@@ -113,8 +113,8 @@ private:
               glm::scale(glm::vec3(0.35f, 0.35f, 0.35f));
 
     glm::mat4 sponzaMatrix
-            = glm::translate(glm::vec3(0.0f, -5.0f, 5.0f)) *
-              glm::rotate(glm::radians(5.0f), glm::vec3(1, 0, 0)) *
+            = glm::translate(glm::vec3(0.0f, -3.0f, 5.0f)) *
+              glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(90.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
