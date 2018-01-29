@@ -2,8 +2,8 @@
 <resources>
     <string-array name="aa_techniques">
         <item>No AA</item>
-        <item>SSAA x4</item>
-        <item>MSAA x4</item>
+        <item>SSAA 4x</item>
+        <item>MSAA 4x</item>
         <item>FXAA</item>
     </string-array>
     <string-array name="models_3d">

@@ -1,8 +1,12 @@
 package com.talmeida.ndktest;
 
+import android.app.ActivityManager;
+import android.content.Context;
 import android.content.Intent;
-import android.support.v7.app.AppCompatActivity;
+import android.content.pm.ConfigurationInfo;
 import android.os.Bundle;
+import android.support.v7.app.AppCompatActivity;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -18,6 +22,14 @@ public class ChooserActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chooser);
+
+        final ActivityManager activityManager =
+                (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        final ConfigurationInfo configurationInfo =
+                activityManager.getDeviceConfigurationInfo();
+        final boolean supportsEs3 = configurationInfo.reqGlEsVersion >= 0x30001;
+        Log.d("ChooserActivity", "Higher than 3.1 " + supportsEs3 + " " + configurationInfo.reqGlEsVersion);
+
         spinnerAaTechnique = findViewById(R.id.spinnerAaTechnique);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
                 R.array.aa_techniques, android.R.layout.simple_spinner_item);
@@ -43,7 +55,7 @@ public class ChooserActivity extends AppCompatActivity {
         int selectedAaTechnique = spinnerAaTechnique.getSelectedItemPosition();
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("algorithm", selectedAaTechnique);
-        intent.putExtra("model", (String)spinner3DModel.getSelectedItem());
+        intent.putExtra("model", (String) spinner3DModel.getSelectedItem());
         intent.putExtra("animate", checkBoxAnimateScene.isChecked());
         startActivity(intent);
     }

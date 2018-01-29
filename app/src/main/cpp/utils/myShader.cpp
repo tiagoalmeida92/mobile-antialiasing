@@ -23,32 +23,27 @@ Shader::Shader(std::string vertexShaderFilename, std::string fragmentShaderFilen
     ID = LoadShaders(vertexShaderFilename, fragmentShaderFilename);
 }
 
-void Shader::use(){
+void Shader::use() {
     glUseProgram(ID);
 }
 
-void Shader::setVec2(const std::string &name, glm::vec2 vec)
-{
+void Shader::setVec2(const std::string &name, glm::vec2 vec) {
     glUniform2f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y);
 }
 
-void Shader::setVec3(const std::string &name, glm::vec3 vec)
-{
+void Shader::setVec3(const std::string &name, glm::vec3 vec) {
     glUniform3f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z);
 }
 
-void Shader::setMat4(const std::string &name, glm::mat4 mat)
-{
+void Shader::setMat4(const std::string &name, glm::mat4 mat) {
     glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void Shader::setMat3(const std::string &name, glm::mat3 mat)
-{
+void Shader::setMat3(const std::string &name, glm::mat3 mat) {
     glUniformMatrix3fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void Shader::setFloat(const std::string &name, float value)
-{
+void Shader::setFloat(const std::string &name, float value) {
     glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
 }
 
@@ -64,7 +59,7 @@ void Shader::setBool(std::string name, bool value) {
 /**
  * Read the shader code from assets
  */
-bool ReadShaderCode(std::string & shaderCode, std::string & shaderFileName) {
+bool ReadShaderCode(std::string &shaderCode, std::string &shaderFileName) {
 
     LOGV("Reading shader: %s", shaderFileName.c_str());
 
@@ -72,15 +67,21 @@ bool ReadShaderCode(std::string & shaderCode, std::string & shaderFileName) {
     // read them using MyJNIHelper
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(shaderFileName,
                                                                    shaderFileName);
-    if( !isFilePresent ) {
+    if (!isFilePresent) {
         return false;
     }
 
     std::ifstream shaderStream(shaderFileName.c_str(), std::ios::in);
     if (shaderStream.is_open()) {
         std::string Line = "";
+        bool first = true;
         while (getline(shaderStream, Line)) {
-            shaderCode += "\n" + Line;
+            if (first) {
+                shaderCode += Line;
+                first = false;
+            } else {
+                shaderCode += "\n" + Line;
+            }
         }
         shaderStream.close();
     } else {
@@ -95,14 +96,14 @@ bool ReadShaderCode(std::string & shaderCode, std::string & shaderFileName) {
 /**
  * Compile the shader and log any error messages
  */
-bool CompileShader(GLuint & shaderID, const GLenum shaderType, std::string shaderCode) {
+bool CompileShader(GLuint &shaderID, const GLenum shaderType, std::string shaderCode) {
 
     // Create the shader
     shaderID = glCreateShader(shaderType);
 
     // Compile Shader
     LOGV("Compiling shader");
-    char const * sourcePointer = shaderCode.c_str();
+    char const *sourcePointer = shaderCode.c_str();
     glShaderSource(shaderID, 1, &sourcePointer, NULL);
     glCompileShader(shaderID);
 
@@ -118,8 +119,7 @@ bool CompileShader(GLuint & shaderID, const GLenum shaderType, std::string shade
         glGetShaderInfoLog(shaderID, infoLogLength, NULL, &shaderErrorMessage[0]);
         LOGV("%s", &shaderErrorMessage[0]);
         return false;
-    }
-    else{
+    } else {
         LOGV("Compiled shader successfully");
     }
 
