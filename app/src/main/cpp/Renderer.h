@@ -121,6 +121,7 @@ private:
     float current_animation_angle;
 
 
+    GLuint testTextureId;
 };
 
 extern Renderer *createRenderer(RendererOptions);

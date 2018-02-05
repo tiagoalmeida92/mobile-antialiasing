@@ -86,9 +86,23 @@ void Renderer::render() {
     }
     screenShader->setInt("screenTexture", 0);
     screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
+
+
+
     glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
+
+
+//    GLubyte data[8*5*3];
+//
+//    glReadPixels(0, 0, 8, 5, GL_RGB, GL_UNSIGNED_BYTE, data);
+//
+//    for(int i = 0; i < 8*5; i++){
+//        LOGD("%u ", data[i * 3]);
+//    }
+//
+//    LOGD("End log");
 
     glUseProgram(0);
 
@@ -326,6 +340,9 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
                 addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
         }
     }
+
+    //TODO temp
+    addTexture("textures/test/fxaa.png", &testTextureId);
 
 
     // populate vertexData and indices from sceneNodes
