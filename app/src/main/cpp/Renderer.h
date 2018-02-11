@@ -8,6 +8,7 @@
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtx/matrix_transform_2d.hpp"
 #include "glm/gtx/transform.hpp"
 
 #include "utils/opengl.h"
@@ -56,6 +57,8 @@ public:
 
     void render();
 
+    void zoom(float d, float d1);
+
 private:
 
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
@@ -74,8 +77,16 @@ private:
     Camera *camera;
     glm::vec3 lightPos;
     FrameBuffer *frameBuffer;
-    Shader *screenShader;
+    FrameBuffer *preUIFrameBuffer;
+
     Shader *phongShader;
+    Shader *screenShader;
+    Shader *passthroughShader;
+    Shader *zoomShader;
+
+    unsigned int zoomCenterX;
+    unsigned int zoomCenterY;
+    unsigned int zoomSize;
 
     int width;
     int height;
@@ -122,6 +133,9 @@ private:
 
 
     GLuint testTextureId;
+
+
+
 };
 
 extern Renderer *createRenderer(RendererOptions);

@@ -19,6 +19,9 @@ Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     last_frame_ns = 0;
+    zoomSize = 50;
+    zoomCenterX = 25;
+    zoomCenterY = 25;
     camera = new Camera(45, 5, 1.0f, 1000);
 
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
@@ -27,6 +30,7 @@ Renderer::Renderer(RendererOptions options)
     this->model = options.model;
     this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer();
+    preUIFrameBuffer = new FrameBuffer();
     switch (aaTechnique) {
         case SSAA:
             shader = "supersampling";
@@ -64,15 +68,13 @@ void Renderer::render() {
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
-
     glBindVertexArray(sceneVAO);
     phongShader->use();
-
     drawScene();
-
     frameBuffer->unbind();
 
     /* Second pass */
+    preUIFrameBuffer->bind();
     glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -80,29 +82,42 @@ void Renderer::render() {
 
     glBindVertexArray(quadVAO);
     screenShader->use();
+    screenShader->setMat3("scaleMatrix", glm::mat3(1.0f));
     glActiveTexture(GL_TEXTURE0);
     if (aaTechnique == SSAA) {
         screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
     }
     screenShader->setInt("screenTexture", 0);
     screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
-
-
-
     glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
-
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
+    preUIFrameBuffer->unbind();
 
-//    GLubyte data[8*5*3];
+    /* Third pass UI */
+    glClearColor(background.r, background.g, background.b, background.a);
+    glClear(GL_COLOR_BUFFER_BIT);
+    passthroughShader->use();
+    passthroughShader->setMat3("scaleMatrix", glm::mat3(1.0f));
+    glBindTexture(GL_TEXTURE_2D, preUIFrameBuffer->getTextureId());
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+//    zoomShader->use();
+//    glm::mat3 scaleDownMat;
+//    scaleDownMat = glm::scale(scaleDownMat, glm::vec2(0.1, 0.1));
+//    zoomShader->setMat3("scaleMatrix", scaleDownMat);
+//    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+
+/*    GLubyte data[8*5*4];
 //
-//    glReadPixels(0, 0, 8, 5, GL_RGB, GL_UNSIGNED_BYTE, data);
+//    glReadPixels(0, 0, 8, 5, GL_RGBA, GL_UNSIGNED_BYTE, data);
 //
 //    for(int i = 0; i < 8*5; i++){
-//        LOGD("%u ", data[i * 3]);
+//        LOGD("%u ", data[i * 4]);
 //    }
 //
-//    LOGD("End log");
+//    LOGD("End log");*/
 
     glUseProgram(0);
 
@@ -215,6 +230,8 @@ bool Renderer::init() {
     phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
 
     screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
+    passthroughShader = new Shader("shaders/screen_vertex.glsl", "shaders/passthrough.glsl");
+    zoomShader = new Shader("shaders/screen_vertex.glsl", "shaders/whiteObject.glsl");
 
     checkGlError("Renderer::init");
 
@@ -229,6 +246,7 @@ void Renderer::resize(int w, int h) {
     } else {
         frameBuffer->init(w, h);
     }
+    preUIFrameBuffer->init(w, h);
     camera->setAspectRatio(((float) w / h));
     LOGD("Resize %d x %d", w, h);
 }
@@ -552,5 +570,11 @@ Renderer::~Renderer() {
 
 
 
+}
+
+void Renderer::zoom(float x, float y) {
+    zoomCenterX = (unsigned int) x;
+    zoomCenterY = (unsigned int) y;
+    LOGD("Zoom coordinates: %d - %d", zoomCenterX, zoomCenterY);
 }
 

@@ -3,11 +3,13 @@ package com.talmeida.ndktest;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.View;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
-class GLES3JNIView extends GLSurfaceView {
+class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
 
     public static final int MSAA = 2;
     private boolean mAnimate;
@@ -48,12 +50,26 @@ class GLES3JNIView extends GLSurfaceView {
         if(!mAnimate) {
             setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
         }
+        setOnTouchListener(this);
     }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         //setMeasuredDimension(400, 400);
+    }
+
+    @Override
+    public boolean onTouch(View view, MotionEvent e) {
+        float x = e.getX();
+        float y = e.getY();
+
+        switch (e.getAction()) {
+            case MotionEvent.ACTION_UP:
+                GLES3JNILib.touch(x, y);
+        }
+
+        return true;
     }
 
     private class Renderer implements GLSurfaceView.Renderer {

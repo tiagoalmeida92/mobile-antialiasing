@@ -23,7 +23,7 @@ public class MainActivity extends AppCompatActivity {
         FrameLayout frameLayout = new FrameLayout(this);
         mView = new GLES3JNIView(this, algorithm, model == null ? "sponza" : model, animate);
 //        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
-//        mView.setLayoutParams(layoutParams); //TODO
+//        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);

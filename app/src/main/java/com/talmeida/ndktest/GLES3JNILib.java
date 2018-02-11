@@ -11,4 +11,6 @@ public class GLES3JNILib {
      public static native void init(AssetManager assetManager, String publicCacheFolder, int aaTechnique, String mModel, boolean animate);
      public static native void resize(int width, int height);
      public static native void step();
+
+    public static native void touch(float x, float y);
 }

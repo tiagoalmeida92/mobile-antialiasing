@@ -5,11 +5,10 @@ static Renderer *renderer = NULL;
 MyJNIHelper *gHelperObject = NULL;
 
 extern "C" {
-JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jstring model, jboolean animate);
-JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_resize(JNIEnv *env, jobject obj, jint width, jint height);
+JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jstring model, jboolean animate);
+JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_resize(JNIEnv *env, jobject obj, jint width, jint height);
 JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj);
+JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_touch(JNIEnv *env, jclass type, jfloat x, jfloat y);
 };
 
 JNIEXPORT void JNICALL
@@ -59,4 +58,10 @@ Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj) {
 }
 
 
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_talmeida_ndktest_GLES3JNILib_touch(JNIEnv *env, jclass type, jfloat x, jfloat y) {
 
+    renderer->zoom(x, y);
+
+}
