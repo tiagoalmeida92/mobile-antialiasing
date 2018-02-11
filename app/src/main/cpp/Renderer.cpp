@@ -97,10 +97,12 @@ void Renderer::render() {
     glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
     // zoom rectangle
+    int invertedY = std::abs((int)zoomCenterY - height - 1);
+    LOGD("Inverted Y : %d", invertedY);
     int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
-    int startY = clamp(zoomCenterY - zoomSize / 2, 0, height - zoomSize);
+    int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
     int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
-    int endY = clamp(zoomCenterY + zoomSize / 2, zoomSize, height - 1);
+    int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
     glBlitFramebuffer(startX, startY, endX, endY, 0, 0, 400, 400, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 
@@ -220,8 +222,6 @@ bool Renderer::init() {
 
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/phong.glsl";
-
-
     phongShader = new Shader(vertexShader, fragmentShader);
     screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
 

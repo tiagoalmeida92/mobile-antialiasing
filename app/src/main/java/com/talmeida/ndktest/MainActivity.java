@@ -3,6 +3,8 @@ package com.talmeida.ndktest;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -10,6 +12,7 @@ public class MainActivity extends AppCompatActivity {
 
     private GLES3JNIView mView;
     private TextView mFpsCounter;
+    private View mZoomIndicatorView;
     private String mTechnique;
 
     @Override
@@ -25,6 +28,11 @@ public class MainActivity extends AppCompatActivity {
 //        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
 //        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
+        mZoomIndicatorView = new View(this);
+        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(100, 100);
+        mZoomIndicatorView.setLayoutParams(layoutParams);
+        mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
+        frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
 //        mFpsCounter.setText("Loading 3D model...");
@@ -56,4 +64,8 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    public void setOverlay(float x, float y) {
+        mZoomIndicatorView.setX(x - mZoomIndicatorView.getWidth() / 2);
+        mZoomIndicatorView.setY(y - mZoomIndicatorView.getHeight() / 2);
+    }
 }
