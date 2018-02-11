@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <com.talmeida.ndktest.GLES3JNIView
         android:id="@+id/surfaceView"
-        android:layout_width="460px"
-        android:layout_height="400px"/>
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
 
-</LinearLayout>
+    <View
+        android:id="@+id/zoomIndicator"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:background="@color/zoomIndicator"/>
+
+    <TextView
+        android:id="@+id/fpsIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        tools:text="50fps"
+        android:padding="25dp"/>
+
+</FrameLayout>

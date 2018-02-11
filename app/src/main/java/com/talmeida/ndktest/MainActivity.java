@@ -4,13 +4,11 @@ import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 public class MainActivity extends AppCompatActivity {
 
-    private GLES3JNIView mView;
+    private GLES3JNIView mSurfaceView;
     private TextView mFpsCounter;
     private View mZoomIndicatorView;
     private String mTechnique;
@@ -23,34 +21,24 @@ public class MainActivity extends AppCompatActivity {
         mTechnique = getResources().getStringArray(R.array.aa_techniques)[algorithm];
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", false);
-        FrameLayout frameLayout = new FrameLayout(this);
-        mView = new GLES3JNIView(this, algorithm, model == null ? "sponza" : model, animate);
-//        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
-//        mView.setLayoutParams(layoutParams);
-        frameLayout.addView(mView);
-        mZoomIndicatorView = new View(this);
-        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(100, 100);
-        mZoomIndicatorView.setLayoutParams(layoutParams);
-        mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
-        frameLayout.addView(mZoomIndicatorView);
-        mFpsCounter = new TextView(this);
-        mFpsCounter.setPadding(50, 50, 0, 0);
-//        mFpsCounter.setText("Loading 3D model...");
-        frameLayout.addView(mFpsCounter);
-        setContentView(frameLayout);
+        setContentView(R.layout.main);
+        mSurfaceView = findViewById(R.id.surfaceView);
+        mSurfaceView.init(this, algorithm, model, animate);
+        mZoomIndicatorView = findViewById(R.id.zoomIndicator);
+        mFpsCounter = findViewById(R.id.fpsIndicator);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        mView.onPause();
+        mSurfaceView.onPause();
         Log.d("MainActivity", "onPause");
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        mView.onResume();
+        mSurfaceView.onResume();
         Log.d("MainActivity", "onResume");
     }
 
