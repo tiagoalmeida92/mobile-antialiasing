@@ -20,10 +20,12 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
 
     public GLES3JNIView(Context context) {
         super(context);
+        init(context);
     }
 
     public GLES3JNIView(Context context, AttributeSet attrs) {
         super(context, attrs);
+        init(context);
     }
 
     public GLES3JNIView(MainActivity context, int algorithm, String model, boolean animate) {
@@ -31,17 +33,23 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
         mAaTechnique = algorithm;
         mModel = model;
         mAnimate = animate;
-        init(context, algorithm, model, animate);
+        init(context);
     }
 
-    public void init(MainActivity context, int algorithm, String model, boolean animate) {
-        mContext = context;
-        mAaTechnique = algorithm;
-        mModel = model;
-        mAnimate = animate;
-        setEGLConfigChooser(8, 8, 8, 0, 16, 0);
+    private void init(Context context) {
+        mContext = (MainActivity) context;
+
+//        if(mAaTechnique == MSAA) {
+//            setEGLConfigChooser(new MultisampleConfigChooser());
+//        }else{
+            setEGLConfigChooser(8, 8, 8, 0, 16, 0);
+//        }
+
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
+//        if(!mAnimate) {
+//            setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
+//        }
         setOnTouchListener(this);
     }
 
