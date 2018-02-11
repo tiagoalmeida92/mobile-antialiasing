@@ -135,7 +135,8 @@ private:
     GLuint testTextureId;
 
 
-
+    GLuint topLeftQuadVAO;
+    GLuint topLeftQuadVBO;
 };
 
 extern Renderer *createRenderer(RendererOptions);

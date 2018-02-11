@@ -70,3 +70,7 @@ GLuint FrameBuffer::getTextureId() {
     return texture;
 }
 
+GLuint FrameBuffer::getId() {
+    return fbo;
+}
+

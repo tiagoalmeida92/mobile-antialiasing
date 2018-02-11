@@ -19,9 +19,9 @@ Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     last_frame_ns = 0;
-    zoomSize = 50;
-    zoomCenterX = 25;
-    zoomCenterY = 25;
+    zoomSize = 200;
+    zoomCenterX = 100;
+    zoomCenterY = 100;
     camera = new Camera(45, 5, 1.0f, 1000);
 
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
@@ -58,7 +58,7 @@ Renderer *createRenderer(RendererOptions options) {
 
 void Renderer::render() {
 
-    /* First pass */
+    /* First pass: draw scene to framebuffer */
     frameBuffer->bind();
     if (aaTechnique == SSAA) {
         glViewport(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR);
@@ -73,7 +73,7 @@ void Renderer::render() {
     drawScene();
     frameBuffer->unbind();
 
-    /* Second pass */
+    /* Second pass: apply AA technique */
     preUIFrameBuffer->bind();
     glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
@@ -82,7 +82,6 @@ void Renderer::render() {
 
     glBindVertexArray(quadVAO);
     screenShader->use();
-    screenShader->setMat3("scaleMatrix", glm::mat3(1.0f));
     glActiveTexture(GL_TEXTURE0);
     if (aaTechnique == SSAA) {
         screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
@@ -94,18 +93,22 @@ void Renderer::render() {
 
     preUIFrameBuffer->unbind();
 
-    /* Third pass UI */
+    /* Third pass: Draw UI */
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT);
     passthroughShader->use();
-    passthroughShader->setMat3("scaleMatrix", glm::mat3(1.0f));
     glBindTexture(GL_TEXTURE_2D, preUIFrameBuffer->getTextureId());
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
+    preUIFrameBuffer->bind();
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+
+    // copy
+    glBlitFramebuffer(1000, 600, 1200, 800, 0, 0, 200, 200, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+
+
+//    glBindVertexArray(topLeftQuadVAO);
 //    zoomShader->use();
-//    glm::mat3 scaleDownMat;
-//    scaleDownMat = glm::scale(scaleDownMat, glm::vec2(0.1, 0.1));
-//    zoomShader->setMat3("scaleMatrix", scaleDownMat);
 //    glDrawArrays(GL_TRIANGLES, 0, 6);
 
 
@@ -231,7 +234,7 @@ bool Renderer::init() {
 
     screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
     passthroughShader = new Shader("shaders/screen_vertex.glsl", "shaders/passthrough.glsl");
-    zoomShader = new Shader("shaders/screen_vertex.glsl", "shaders/whiteObject.glsl");
+    zoomShader = new Shader("shaders/screen_vertex.glsl", "shaders/zoom.glsl");
 
     checkGlError("Renderer::init");
 
@@ -251,7 +254,7 @@ void Renderer::resize(int w, int h) {
     LOGD("Resize %d x %d", w, h);
 }
 
-void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::shape_t>& shapes) {
+void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::shape_t> &shapes) {
 
     if (sceneNodes.size() > 0) {
         return;
@@ -354,7 +357,7 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
             std::string specularTextureName = materials[sceneNodes[i].material_id].specular_texname;
             if (diffuseTextureName.size() > 0)
                 addTexture(diffuseTextureName, &sceneNodes[i].diffuseTextureId);
-            if(specularTextureName.size() > 0)
+            if (specularTextureName.size() > 0)
                 addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
         }
     }
@@ -429,6 +432,31 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                           (void *) (2 * sizeof(float)));
 
+
+    //Zoom quad
+
+    float topLeftQuad[] = {
+            // positions   // texCoords
+            -1.0f, 1.0f, 0.0f, 1.0f,
+            -1.0f, 0.6f, 0.0f, 0.0f,
+            -0.6f, 0.6f, 1.0f, 0.0f,
+
+            -1.0f, 1.0f, 0.0f, 1.0f,
+            -0.6f, 0.6f, 1.0f, 0.0f,
+            -0.6f, 1.0f, 1.0f, 1.0f
+    };
+
+    glGenVertexArrays(1, &topLeftQuadVAO);
+    glGenBuffers(1, &topLeftQuadVBO);
+    glBindVertexArray(topLeftQuadVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, topLeftQuadVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(topLeftQuad), &topLeftQuad, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *) 0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                          (void *) (2 * sizeof(float)));
+
     checkGlError("Renderer::createBuffers");
 
 }
@@ -436,13 +464,13 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
 
 void Renderer::addTexture(std::string textureName, GLuint *textureId) {
 
-    if (textureCache.find(textureName) != textureCache.end()){
+    if (textureCache.find(textureName) != textureCache.end()) {
         *textureId = textureCache[textureName];
         return;
     }
 
     std::string originalName = textureName;
-    
+
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName,
                                                                    textureName);
     if (!isFilePresent) {
