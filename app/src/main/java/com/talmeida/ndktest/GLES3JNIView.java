@@ -65,7 +65,8 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
         float y = e.getY();
 
         switch (e.getAction()) {
-            case MotionEvent.ACTION_UP:
+            //case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_MOVE:
                 mContext.setOverlay(x, y);
                 GLES3JNILib.touch(x, y);
         }

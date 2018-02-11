@@ -19,9 +19,9 @@ Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     last_frame_ns = 0;
-    zoomSize = 100;
-    zoomCenterX = 50;
-    zoomCenterY = 50;
+    zoomSize = 75;
+    zoomCenterX = 38;
+    zoomCenterY = 38;
     camera = new Camera(45, 5, 1.0f, 1000);
 
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
@@ -98,12 +98,11 @@ void Renderer::render() {
 
     // zoom rectangle
     int invertedY = std::abs((int)zoomCenterY - height - 1);
-    LOGD("Inverted Y : %d", invertedY);
     int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
     int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
     int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
     int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
-    glBlitFramebuffer(startX, startY, endX, endY, 0, 0, 400, 400, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    glBlitFramebuffer(startX, startY, endX, endY, 0, 0, 300, 300, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 
 /*    GLubyte data[8*5*4];
