@@ -40,3 +40,6 @@ int64_t getTimeNs() {
     return (int64_t) (now.tv_sec*1000000000ull + now.tv_nsec);
 }
 
+int clamp(int val, int min, int max){
+    return val >= max ? max : val > min ? val : min;
+}

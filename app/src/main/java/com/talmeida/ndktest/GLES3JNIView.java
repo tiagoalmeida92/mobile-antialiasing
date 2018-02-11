@@ -47,9 +47,9 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
 
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
-        if(!mAnimate) {
-            setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
-        }
+//        if(!mAnimate) {
+//            setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
+//        }
         setOnTouchListener(this);
     }
 

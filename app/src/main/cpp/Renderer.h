@@ -81,8 +81,6 @@ private:
 
     Shader *phongShader;
     Shader *screenShader;
-    Shader *passthroughShader;
-    Shader *zoomShader;
 
     unsigned int zoomCenterX;
     unsigned int zoomCenterY;
@@ -134,9 +132,6 @@ private:
 
     GLuint testTextureId;
 
-
-    GLuint topLeftQuadVAO;
-    GLuint topLeftQuadVBO;
 };
 
 extern Renderer *createRenderer(RendererOptions);

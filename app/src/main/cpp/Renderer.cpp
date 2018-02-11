@@ -19,9 +19,9 @@ Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     last_frame_ns = 0;
-    zoomSize = 200;
-    zoomCenterX = 100;
-    zoomCenterY = 100;
+    zoomSize = 100;
+    zoomCenterX = 50;
+    zoomCenterY = 50;
     camera = new Camera(45, 5, 1.0f, 1000);
 
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
@@ -91,25 +91,17 @@ void Renderer::render() {
     glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
-    preUIFrameBuffer->unbind();
-
     /* Third pass: Draw UI */
-    glClearColor(background.r, background.g, background.b, background.a);
-    glClear(GL_COLOR_BUFFER_BIT);
-    passthroughShader->use();
-    glBindTexture(GL_TEXTURE_2D, preUIFrameBuffer->getTextureId());
-    glDrawArrays(GL_TRIANGLES, 0, 6);
 
-    preUIFrameBuffer->bind();
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
-    // copy
-    glBlitFramebuffer(1000, 600, 1200, 800, 0, 0, 200, 200, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-
-
-//    glBindVertexArray(topLeftQuadVAO);
-//    zoomShader->use();
-//    glDrawArrays(GL_TRIANGLES, 0, 6);
+    // zoom rectangle
+    int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
+    int startY = clamp(zoomCenterY - zoomSize / 2, 0, height - zoomSize);
+    int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
+    int endY = clamp(zoomCenterY + zoomSize / 2, zoomSize, height - 1);
+    glBlitFramebuffer(startX, startY, endX, endY, 0, 0, 400, 400, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 
 /*    GLubyte data[8*5*4];
@@ -230,11 +222,8 @@ bool Renderer::init() {
     std::string fragmentShader = "shaders/phong.glsl";
 
 
-    phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
-
+    phongShader = new Shader(vertexShader, fragmentShader);
     screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
-    passthroughShader = new Shader("shaders/screen_vertex.glsl", "shaders/passthrough.glsl");
-    zoomShader = new Shader("shaders/screen_vertex.glsl", "shaders/zoom.glsl");
 
     checkGlError("Renderer::init");
 
@@ -350,7 +339,6 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     }
 
     //Load textures
-
     for (int i = 0; i < sceneNodes.size(); i++) {
         if (materials.size() > 0 && sceneNodes[i].material_id >= 0) {
             std::string diffuseTextureName = materials[sceneNodes[i].material_id].diffuse_texname;
@@ -361,11 +349,7 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
                 addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
         }
     }
-
-    //TODO temp
-    addTexture("textures/test/fxaa.png", &testTextureId);
-
-
+    addTexture("textures/test/fxaa.png", &testTextureId); //TODO temp
     // populate vertexData and indices from sceneNodes
     for (int i = 0; i < sceneNodes.size(); i++) {
         for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
@@ -376,51 +360,39 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
         }
         delete[] sceneNodes[i].vertexData;
     }
-
-
     glGenVertexArrays(1, &sceneVAO);
     glBindVertexArray(sceneVAO);
     glGenBuffers(1, &sceneVBO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
     glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(Vertex), &vertexData[0],
                  GL_STATIC_DRAW);
-
     vertexData.clear();
-
     // vertex attribute
     glEnableVertexAttribArray(VERTEX_INDEX);
     glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
-
     // normal attribute
     glEnableVertexAttribArray(NORMAL_INDEX);
     glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 3));
-
     //texcoords attribute
     glEnableVertexAttribArray(TEXCOORDS_INDEX);
     glVertexAttribPointer(TEXCOORDS_INDEX, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 6));
-
-
     glGenBuffers(1, &ibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint) * indices.size(), &indices[0],
                  GL_STATIC_DRAW);
 
-
     //plane vertex buffer when using FBOS
-
     float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
             // positions   // texCoords
             -1.0f, 1.0f, 0.0f, 1.0f,
             -1.0f, -1.0f, 0.0f, 0.0f,
             1.0f, -1.0f, 1.0f, 0.0f,
-
             -1.0f, 1.0f, 0.0f, 1.0f,
             1.0f, -1.0f, 1.0f, 0.0f,
             1.0f, 1.0f, 1.0f, 1.0f
     };
-
     glGenVertexArrays(1, &quadVAO);
     glGenBuffers(1, &quadVBO);
     glBindVertexArray(quadVAO);
@@ -431,34 +403,7 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                           (void *) (2 * sizeof(float)));
-
-
-    //Zoom quad
-
-    float topLeftQuad[] = {
-            // positions   // texCoords
-            -1.0f, 1.0f, 0.0f, 1.0f,
-            -1.0f, 0.6f, 0.0f, 0.0f,
-            -0.6f, 0.6f, 1.0f, 0.0f,
-
-            -1.0f, 1.0f, 0.0f, 1.0f,
-            -0.6f, 0.6f, 1.0f, 0.0f,
-            -0.6f, 1.0f, 1.0f, 1.0f
-    };
-
-    glGenVertexArrays(1, &topLeftQuadVAO);
-    glGenBuffers(1, &topLeftQuadVBO);
-    glBindVertexArray(topLeftQuadVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, topLeftQuadVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(topLeftQuad), &topLeftQuad, GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *) 0);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
-                          (void *) (2 * sizeof(float)));
-
     checkGlError("Renderer::createBuffers");
-
 }
 
 
