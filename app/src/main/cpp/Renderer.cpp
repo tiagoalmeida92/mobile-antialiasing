@@ -75,24 +75,30 @@ void Renderer::render() {
 
     /* Second pass: apply AA technique */
     preUIFrameBuffer->bind();
-    glViewport(0, 0, width, height);
-    glClearColor(background.r, background.g, background.b, background.a);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
+    if(aaTechnique == MSAA){
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer->getId());
+        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    }else {
+        glViewport(0, 0, width, height);
+        glClearColor(background.r, background.g, background.b, background.a);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
 
-    glBindVertexArray(quadVAO);
-    screenShader->use();
-    glActiveTexture(GL_TEXTURE0);
-    if (aaTechnique == SSAA) {
-        screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
+        glBindVertexArray(quadVAO);
+        screenShader->use();
+        glActiveTexture(GL_TEXTURE0);
+        if (aaTechnique == SSAA) {
+            screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
+        }
+        screenShader->setInt("screenTexture", 0);
+        screenShader->setVec2("inverseScreenSize",
+                              glm::vec2(1 / (float) width, 1 / (float) height));
+        glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
+        glDrawArrays(GL_TRIANGLES, 0, 6);
     }
-    screenShader->setInt("screenTexture", 0);
-    screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
-    glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
-    glDrawArrays(GL_TRIANGLES, 0, 6);
 
     /* Third pass: Draw UI */
-
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, preUIFrameBuffer->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
     glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
@@ -233,11 +239,11 @@ void Renderer::resize(int w, int h) {
     width = w;
     height = h;
     if (aaTechnique == SSAA) {
-        frameBuffer->init(w * SSAA_FACTOR, h * SSAA_FACTOR);
+        frameBuffer->init(false, w * SSAA_FACTOR, h * SSAA_FACTOR);
     } else {
-        frameBuffer->init(w, h);
+        frameBuffer->init(aaTechnique == MSAA, w, h);
     }
-    preUIFrameBuffer->init(w, h);
+    preUIFrameBuffer->init(false, w, h);
     camera->setAspectRatio(((float) w / h));
     LOGD("Resize %d x %d", w, h);
 }
@@ -547,6 +553,5 @@ Renderer::~Renderer() {
 void Renderer::zoom(float x, float y) {
     zoomCenterX = (unsigned int) x;
     zoomCenterY = (unsigned int) y;
-    LOGD("Zoom coordinates: %d - %d", zoomCenterX, zoomCenterY);
 }
 

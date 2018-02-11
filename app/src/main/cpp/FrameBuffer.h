@@ -19,7 +19,7 @@ public:
 
     GLuint texture;
 
-    void init(int width, int height);
+    void init(bool msaa, int width, int height);
 
     FrameBuffer();
 

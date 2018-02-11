@@ -39,11 +39,11 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
     private void init(Context context) {
         mContext = (MainActivity) context;
 
-        if(mAaTechnique == MSAA) {
-            setEGLConfigChooser(new MultisampleConfigChooser());
-        }else{
+//        if(mAaTechnique == MSAA) {
+//            setEGLConfigChooser(new MultisampleConfigChooser());
+//        }else{
             setEGLConfigChooser(8, 8, 8, 0, 16, 0);
-        }
+//        }
 
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
