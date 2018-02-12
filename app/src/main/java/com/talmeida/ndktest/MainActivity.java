@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -25,13 +24,13 @@ public class MainActivity extends AppCompatActivity {
         boolean animate = getIntent().getBooleanExtra("animate", false);
         FrameLayout frameLayout = new FrameLayout(this);
         mView = new GLES3JNIView(this, algorithm, model == null ? "sponza" : model, animate);
-//        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
+//        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
 //        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
         mZoomIndicatorView = new View(this);
-        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(100, 100);
-        mZoomIndicatorView.setLayoutParams(layoutParams);
+        mZoomIndicatorView.setLayoutParams(new FrameLayout.LayoutParams(100, 100));
         mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
+//        mZoomIndicatorView.setVisibility(View.INVISIBLE);
         frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
