@@ -12,9 +12,11 @@ import javax.microedition.khronos.opengles.GL10;
 class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
 
     public static final int MSAA = 2;
+
     private boolean mAnimate;
     private String mModel;
     private int mAaTechnique = 0;
+    private int mAaTechnique2 = 0;
 
     private MainActivity mContext;
 
@@ -28,9 +30,10 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
         init(context);
     }
 
-    public GLES3JNIView(MainActivity context, int algorithm, String model, boolean animate) {
+    public GLES3JNIView(MainActivity context, int algorithm, int algorithm2, String model, boolean animate) {
         super(context);
         mAaTechnique = algorithm;
+        mAaTechnique2 = algorithm2;
         mModel = model;
         mAnimate = animate;
         init(context);
@@ -77,7 +80,7 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
     private class Renderer implements GLSurfaceView.Renderer {
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {
             String pathToInternalDir = mContext.getFilesDir().getAbsolutePath();
-            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique, mModel, mAnimate);
+            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique, mAaTechnique2, mModel, mAnimate);
         }
 
         public void onSurfaceChanged(GL10 gl, int width, int height) {

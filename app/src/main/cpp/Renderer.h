@@ -25,6 +25,7 @@
 
 struct RendererOptions {
     unsigned int aaTechnique;
+    unsigned int aaTechnique2;
     std::string model;
     bool movingCamera;
 };
@@ -82,13 +83,14 @@ private:
     Shader *phongShader;
     Shader *screenShader;
 
-    unsigned int zoomCenterX;
-    unsigned int zoomCenterY;
-    unsigned int zoomSize;
+    unsigned zoomCenterX;
+    unsigned zoomCenterY;
+    unsigned zoomSize;
 
     int width;
     int height;
     unsigned aaTechnique;
+    unsigned aaTechnique2;
     std::string shader;
     std::string model;
     int64_t last_frame_ns;
@@ -131,6 +133,7 @@ private:
 
 
     GLuint testTextureId;
+
 
 };
 

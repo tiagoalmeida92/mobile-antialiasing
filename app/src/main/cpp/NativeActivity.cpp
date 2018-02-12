@@ -5,14 +5,14 @@ static Renderer *renderer = NULL;
 MyJNIHelper *gHelperObject = NULL;
 
 extern "C" {
-JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jstring model, jboolean animate);
+JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint algorithm, jint algorithm2, jstring model, jboolean animate);
 JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_resize(JNIEnv *env, jobject obj, jint width, jint height);
 JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj);
 JNIEXPORT void JNICALL Java_com_talmeida_ndktest_GLES3JNILib_touch(JNIEnv *env, jclass type, jfloat x, jfloat y);
 };
 
 JNIEXPORT void JNICALL
-Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint aaTechnique, jstring model, jboolean animate) {
+Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject assetManager, jstring pathToInternalDir, jint aaTechnique, jint aaTechnique2, jstring model, jboolean animate) {
 
     if (renderer) {
         delete renderer;
@@ -31,11 +31,10 @@ Java_com_talmeida_ndktest_GLES3JNILib_init(JNIEnv *env, jobject obj, jobject ass
 
     const char *versionStr = (const char *) glGetString(GL_VERSION);
     if (strstr(versionStr, "OpenGL ES 3.")) {
-
         const char *modelStr = env->GetStringUTFChars(model, NULL);
-
         RendererOptions options;
         options.aaTechnique = aaTechnique;
+        options.aaTechnique2 = aaTechnique2;
         options.model = std::string(modelStr);
         options.movingCamera = animate;
         renderer = createRenderer(options);
@@ -61,7 +60,5 @@ Java_com_talmeida_ndktest_GLES3JNILib_step(JNIEnv *env, jobject obj) {
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_talmeida_ndktest_GLES3JNILib_touch(JNIEnv *env, jclass type, jfloat x, jfloat y) {
-
     renderer->zoom(x, y);
-
 }

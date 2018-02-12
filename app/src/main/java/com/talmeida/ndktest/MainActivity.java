@@ -12,7 +12,10 @@ public class MainActivity extends AppCompatActivity {
     private GLES3JNIView mView;
     private TextView mFpsCounter;
     private View mZoomIndicatorView;
+    private View mZoomBackgroundView;
     private String mTechnique;
+    private String mTechnique2;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,17 +23,23 @@ public class MainActivity extends AppCompatActivity {
 
         int algorithm = getIntent().getIntExtra("algorithm", 0);
         mTechnique = getResources().getStringArray(R.array.aa_techniques)[algorithm];
+        int algorithm2 = getIntent().getIntExtra("algorithm2", 0);
+        mTechnique2 = getResources().getStringArray(R.array.aa_techniques)[algorithm2];
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", false);
         FrameLayout frameLayout = new FrameLayout(this);
-        mView = new GLES3JNIView(this, algorithm, model == null ? "sponza" : model, animate);
+        mView = new GLES3JNIView(this, algorithm, algorithm2, model == null ? "sponza" : model, animate);
 //        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
 //        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
         mZoomIndicatorView = new View(this);
         mZoomIndicatorView.setLayoutParams(new FrameLayout.LayoutParams(100, 100));
         mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
-//        mZoomIndicatorView.setVisibility(View.INVISIBLE);
+        mZoomBackgroundView = getLayoutInflater().inflate(R.layout.zoom_area, frameLayout);
+        TextView tvTechnique1 = mZoomBackgroundView.findViewById(R.id.technique1);
+        tvTechnique1.setText(mTechnique);
+        TextView tvTechnique2 = mZoomBackgroundView.findViewById(R.id.technique2);
+        tvTechnique2.setText(mTechnique2);
         frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
@@ -57,7 +66,7 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                mFpsCounter.setText(mTechnique + " - " + fps + " FPS");
+                mFpsCounter.setText(fps + " FPS");
             }
         });
 

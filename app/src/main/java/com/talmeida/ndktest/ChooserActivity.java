@@ -15,8 +15,10 @@ import android.widget.Spinner;
 public class ChooserActivity extends AppCompatActivity {
 
     private Spinner spinnerAaTechnique;
+    private Spinner spinnerAaTechnique2;
     private Spinner spinner3DModel;
     private CheckBox checkBoxAnimateScene;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +40,9 @@ public class ChooserActivity extends AppCompatActivity {
         // Apply the adapter to the spinner
         spinnerAaTechnique.setAdapter(adapter);
 
+        spinnerAaTechnique2 = findViewById(R.id.spinnerAaTechnique2);
+        spinnerAaTechnique2.setAdapter(adapter);
+
         spinner3DModel = findViewById(R.id.spinner3DModel);
         ArrayAdapter<CharSequence> adapterModels = ArrayAdapter.createFromResource(this,
                 R.array.models_3d, android.R.layout.simple_spinner_item);
@@ -55,6 +60,7 @@ public class ChooserActivity extends AppCompatActivity {
         int selectedAaTechnique = spinnerAaTechnique.getSelectedItemPosition();
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("algorithm", selectedAaTechnique);
+        intent.putExtra("algorithm2", spinnerAaTechnique2.getSelectedItemPosition());
         intent.putExtra("model", (String) spinner3DModel.getSelectedItem());
         intent.putExtra("animate", checkBoxAnimateScene.isChecked());
         startActivity(intent);

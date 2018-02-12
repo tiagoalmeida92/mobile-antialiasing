@@ -27,6 +27,7 @@ Renderer::Renderer(RendererOptions options)
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
 
     this->aaTechnique = options.aaTechnique;
+    this->aaTechnique2 = options.aaTechnique2;
     this->model = options.model;
     this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer();
@@ -108,7 +109,12 @@ void Renderer::render() {
     int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
     int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
     int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
-    glBlitFramebuffer(startX, startY, endX, endY, 0, 0, 300, 300, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    //First technique zoom
+    glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    //Second technique zoom
+    glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+
+
 
 
 /*    GLubyte data[8*5*4];

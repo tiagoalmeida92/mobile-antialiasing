@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              xmlns:tools="http://schemas.android.com/tools"
+              android:orientation="vertical"
+              android:layout_gravity="bottom">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <View
+            android:layout_width="@dimen/zoomed_size"
+            android:layout_height="@dimen/zoomed_size"
+            android:background="@drawable/white_stroke"/>
+        <TextView
+            android:id="@+id/technique1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="5dp"
+            android:layout_gravity="center_vertical"
+            tools:text="FXAA"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <View
+            android:layout_width="@dimen/zoomed_size"
+            android:layout_height="@dimen/zoomed_size"
+            android:background="@drawable/white_stroke"/>
+        <TextView
+            android:id="@+id/technique2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="5dp"
+            android:layout_gravity="center_vertical"
+            tools:text="SMAA"/>
+    </LinearLayout>
+
+
+</LinearLayout>
