@@ -8,6 +8,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String TAG = "MainActivity";
 
     private GLES3JNIView mView;
     private TextView mFpsCounter;
@@ -15,6 +16,7 @@ public class MainActivity extends AppCompatActivity {
     private View mZoomBackgroundView;
     private String mTechnique;
     private String mTechnique2;
+
 
 
     @Override
@@ -38,8 +40,11 @@ public class MainActivity extends AppCompatActivity {
         mZoomBackgroundView = getLayoutInflater().inflate(R.layout.zoom_area, frameLayout);
         TextView tvTechnique1 = mZoomBackgroundView.findViewById(R.id.technique1);
         tvTechnique1.setText(mTechnique);
-        TextView tvTechnique2 = mZoomBackgroundView.findViewById(R.id.technique2);
-        tvTechnique2.setText(mTechnique2);
+        if(algorithm != algorithm2) {
+            TextView tvTechnique2 = mZoomBackgroundView.findViewById(R.id.technique2);
+            tvTechnique2.setText(mTechnique2);
+            mZoomBackgroundView.findViewById(R.id.technique2Parent).setVisibility(View.VISIBLE);
+        }
         frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
@@ -75,5 +80,23 @@ public class MainActivity extends AppCompatActivity {
     public void setOverlay(float x, float y) {
         mZoomIndicatorView.setX(x - mZoomIndicatorView.getWidth() / 2);
         mZoomIndicatorView.setY(y - mZoomIndicatorView.getHeight() / 2);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, "onStop");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, "onDestroy");
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Log.d(TAG, "onRestart");
     }
 }

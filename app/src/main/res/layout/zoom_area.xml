@@ -23,8 +23,10 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/technique2Parent"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:visibility="invisible">
         <View
             android:layout_width="@dimen/zoomed_size"
             android:layout_height="@dimen/zoomed_size"

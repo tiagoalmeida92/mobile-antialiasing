@@ -98,6 +98,9 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
     if (technique == MSAA) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
         glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+//    }else if(technique == SSAA){
+//        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
+//        glBlitFramebuffer(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
