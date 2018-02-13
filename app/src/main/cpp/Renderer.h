@@ -61,11 +61,12 @@ public:
     void zoom(float d, float d1);
 
 private:
-
+    std::string findShader(unsigned int technique);
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
     void addTexture(std::string textureName, GLuint *textureId);
     void setMaterial(tinyobj::material_t &param, SceneNode &node);
     tinyobj::material_t getDefaultMaterial();
+    void renderWithAATechnique(unsigned int technique, FrameBuffer *, FrameBuffer *, Shader *);
     void drawScene();
 
     const EGLContext mEglContext;
@@ -78,10 +79,13 @@ private:
     Camera *camera;
     glm::vec3 lightPos;
     FrameBuffer *frameBuffer;
-    FrameBuffer *preUIFrameBuffer;
+    FrameBuffer *frameBuffer2;
+    FrameBuffer *aaResultFrameBuffer2;
+    FrameBuffer *aaResultFrameBuffer;
 
     Shader *phongShader;
-    Shader *screenShader;
+    Shader *aa1ScreenShader;
+    Shader *aa2screenShader;
 
     unsigned zoomCenterX;
     unsigned zoomCenterY;
@@ -92,6 +96,7 @@ private:
     unsigned aaTechnique;
     unsigned aaTechnique2;
     std::string shader;
+    std::string shader2;
     std::string model;
     int64_t last_frame_ns;
 
@@ -133,6 +138,7 @@ private:
 
 
     GLuint testTextureId;
+
 
 
 };
