@@ -54,7 +54,8 @@ void Renderer::render() {
 
     glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT,
+                      GL_LINEAR);
 
     // zoom rectangle
     int invertedY = std::abs((int) zoomCenterY - height - 1);
@@ -63,7 +64,8 @@ void Renderer::render() {
     int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
     int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
     //First technique zoom
-    glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
+                      GL_NEAREST);
     if (aaTechnique != aaTechnique2) {
         renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
@@ -77,8 +79,9 @@ void Renderer::render() {
 }
 
 
-void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
-                                     Shader *screenShader) {
+void
+Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
+                                Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -121,7 +124,6 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
     }
     checkGlError("Renderer::renderWithAATechnique");
 }
-
 
 
 void Renderer::drawScene() {

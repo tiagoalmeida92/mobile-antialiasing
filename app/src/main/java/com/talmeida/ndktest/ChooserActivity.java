@@ -18,6 +18,7 @@ public class ChooserActivity extends AppCompatActivity {
     private Spinner spinnerAaTechnique2;
     private Spinner spinner3DModel;
     private CheckBox checkBoxAnimateScene;
+    private CheckBox checkboxCompareTechniques;
 
 
     @Override
@@ -52,6 +53,7 @@ public class ChooserActivity extends AppCompatActivity {
         spinner3DModel.setAdapter(adapterModels);
 
         checkBoxAnimateScene = findViewById(R.id.checkBox);
+        checkboxCompareTechniques = findViewById(R.id.checkBox2);
 
 
     }
@@ -60,7 +62,7 @@ public class ChooserActivity extends AppCompatActivity {
         int selectedAaTechnique = spinnerAaTechnique.getSelectedItemPosition();
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("algorithm", selectedAaTechnique);
-        intent.putExtra("algorithm2", spinnerAaTechnique2.getSelectedItemPosition());
+        intent.putExtra("algorithm2", checkboxCompareTechniques.isChecked() ? spinnerAaTechnique2.getSelectedItemPosition() : selectedAaTechnique);
         intent.putExtra("model", (String) spinner3DModel.getSelectedItem());
         intent.putExtra("animate", checkBoxAnimateScene.isChecked());
         startActivity(intent);

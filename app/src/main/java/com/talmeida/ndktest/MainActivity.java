@@ -35,7 +35,7 @@ public class MainActivity extends AppCompatActivity {
 //        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
         mZoomIndicatorView = new View(this);
-        mZoomIndicatorView.setLayoutParams(new FrameLayout.LayoutParams(100, 100));
+        mZoomIndicatorView.setLayoutParams(new FrameLayout.LayoutParams(75, 75));
         mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
         mZoomBackgroundView = getLayoutInflater().inflate(R.layout.zoom_area, frameLayout);
         TextView tvTechnique1 = mZoomBackgroundView.findViewById(R.id.technique1);
