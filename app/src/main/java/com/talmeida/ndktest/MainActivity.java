@@ -3,14 +3,21 @@ package com.talmeida.ndktest;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String TAG = "MainActivity";
 
     private GLES3JNIView mView;
     private TextView mFpsCounter;
+    private View mZoomIndicatorView;
+    private View mZoomBackgroundView;
     private String mTechnique;
+    private String mTechnique2;
+
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -18,13 +25,27 @@ public class MainActivity extends AppCompatActivity {
 
         int algorithm = getIntent().getIntExtra("algorithm", 0);
         mTechnique = getResources().getStringArray(R.array.aa_techniques)[algorithm];
+        int algorithm2 = getIntent().getIntExtra("algorithm2", 0);
+        mTechnique2 = getResources().getStringArray(R.array.aa_techniques)[algorithm2];
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", false);
         FrameLayout frameLayout = new FrameLayout(this);
-        mView = new GLES3JNIView(this, algorithm, model == null ? "sponza" : model, animate);
-//        ViewGroup.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
-//        mView.setLayoutParams(layoutParams); //TODO
+        mView = new GLES3JNIView(this, algorithm, algorithm2, model == null ? "sponza" : model, animate);
+//        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
+//        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
+        mZoomIndicatorView = new View(this);
+        mZoomIndicatorView.setLayoutParams(new FrameLayout.LayoutParams(75, 75));
+        mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
+        mZoomBackgroundView = getLayoutInflater().inflate(R.layout.zoom_area, frameLayout);
+        TextView tvTechnique1 = mZoomBackgroundView.findViewById(R.id.technique1);
+        tvTechnique1.setText(mTechnique);
+        if(algorithm != algorithm2) {
+            TextView tvTechnique2 = mZoomBackgroundView.findViewById(R.id.technique2);
+            tvTechnique2.setText(mTechnique2);
+            mZoomBackgroundView.findViewById(R.id.technique2Parent).setVisibility(View.VISIBLE);
+        }
+        frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);
         mFpsCounter.setPadding(50, 50, 0, 0);
 //        mFpsCounter.setText("Loading 3D model...");
@@ -50,10 +71,32 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                mFpsCounter.setText(mTechnique + " - " + fps + " FPS");
+                mFpsCounter.setText(fps + " FPS");
             }
         });
 
     }
 
+    public void setOverlay(float x, float y) {
+        mZoomIndicatorView.setX(x - mZoomIndicatorView.getWidth() / 2);
+        mZoomIndicatorView.setY(y - mZoomIndicatorView.getHeight() / 2);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, "onStop");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, "onDestroy");
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Log.d(TAG, "onRestart");
+    }
 }

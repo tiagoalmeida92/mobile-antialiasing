@@ -8,6 +8,7 @@
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtx/matrix_transform_2d.hpp"
 #include "glm/gtx/transform.hpp"
 
 #include "utils/opengl.h"
@@ -24,6 +25,7 @@
 
 struct RendererOptions {
     unsigned int aaTechnique;
+    unsigned int aaTechnique2;
     std::string model;
     bool movingCamera;
 };
@@ -56,12 +58,15 @@ public:
 
     void render();
 
-private:
+    void zoom(float d, float d1);
 
+private:
+    std::string findShader(unsigned int technique);
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
     void addTexture(std::string textureName, GLuint *textureId);
     void setMaterial(tinyobj::material_t &param, SceneNode &node);
     tinyobj::material_t getDefaultMaterial();
+    void renderWithAATechnique(unsigned int technique, FrameBuffer *, FrameBuffer *, Shader *);
     void drawScene();
 
     const EGLContext mEglContext;
@@ -74,13 +79,24 @@ private:
     Camera *camera;
     glm::vec3 lightPos;
     FrameBuffer *frameBuffer;
-    Shader *screenShader;
+    FrameBuffer *frameBuffer2;
+    FrameBuffer *aaResultFrameBuffer2;
+    FrameBuffer *aaResultFrameBuffer;
+
     Shader *phongShader;
+    Shader *aa1ScreenShader;
+    Shader *aa2screenShader;
+
+    unsigned zoomCenterX;
+    unsigned zoomCenterY;
+    unsigned zoomSize;
 
     int width;
     int height;
     unsigned aaTechnique;
+    unsigned aaTechnique2;
     std::string shader;
+    std::string shader2;
     std::string model;
     int64_t last_frame_ns;
 
@@ -122,6 +138,9 @@ private:
 
 
     GLuint testTextureId;
+
+
+
 };
 
 extern Renderer *createRenderer(RendererOptions);

@@ -19,27 +19,24 @@ Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
     last_frame_ns = 0;
+    zoomSize = 50;
+    zoomCenterX = zoomSize / 2;
+    zoomCenterY = zoomSize / 2;
     camera = new Camera(45, 5, 1.0f, 1000);
 
     this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
 
     this->aaTechnique = options.aaTechnique;
+    this->aaTechnique2 = options.aaTechnique2;
     this->model = options.model;
     this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer();
-    switch (aaTechnique) {
-        case SSAA:
-            shader = "supersampling";
-            break;
-        case FXAA:
-            shader = "fxaa";
-            break;
-        case MSAA:
-        case NOAA:
-        default:
-            shader = "passthrough";
-            break;
-    }
+    frameBuffer2 = new FrameBuffer();
+    aaResultFrameBuffer2 = new FrameBuffer();
+    aaResultFrameBuffer = new FrameBuffer();
+    shader = findShader(aaTechnique);
+    shader2 = findShader(aaTechnique2);
+
 
 }
 
@@ -53,10 +50,41 @@ Renderer *createRenderer(RendererOptions options) {
 }
 
 void Renderer::render() {
+    renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
 
-    /* First pass */
-    frameBuffer->bind();
-    if (aaTechnique == SSAA) {
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT,
+                      GL_LINEAR);
+
+    // zoom rectangle
+    int invertedY = std::abs((int) zoomCenterY - height - 1);
+    int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
+    int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
+    int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
+    int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
+    //First technique zoom
+    glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
+                      GL_NEAREST);
+    if (aaTechnique != aaTechnique2) {
+        renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+        //Second technique zoom
+        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT,
+                          GL_NEAREST);
+    }
+    glUseProgram(0);
+    checkGlError("Renderer::render");
+}
+
+
+void
+Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
+                                Shader *screenShader) {
+    /* First pass: draw scene to framebuffer */
+    fbo->bind();
+    if (technique == SSAA) {
         glViewport(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR);
     } else {
         glViewport(0, 0, width, height);
@@ -64,51 +92,39 @@ void Renderer::render() {
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
-
     glBindVertexArray(sceneVAO);
     phongShader->use();
-
     drawScene();
+    fbo->unbind();
+    /* Second pass: apply AA technique */
+    aaResultFbo->bind();
+    if (technique == MSAA) {
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
+        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+//    }else if(technique == SSAA){
+//        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
+//        glBlitFramebuffer(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    } else {
+        glViewport(0, 0, width, height);
+        glClearColor(background.r, background.g, background.b, background.a);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
 
-    frameBuffer->unbind();
-
-    /* Second pass */
-    glViewport(0, 0, width, height);
-    glClearColor(background.r, background.g, background.b, background.a);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
-
-    glBindVertexArray(quadVAO);
-    screenShader->use();
-    glActiveTexture(GL_TEXTURE0);
-    if (aaTechnique == SSAA) {
-        screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
+        glBindVertexArray(quadVAO);
+        screenShader->use();
+        glActiveTexture(GL_TEXTURE0);
+        if (technique == SSAA) {
+            screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
+        }
+        screenShader->setInt("screenTexture", 0);
+        screenShader->setVec2("inverseScreenSize",
+                              glm::vec2(1 / (float) width, 1 / (float) height));
+        glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
+        glDrawArrays(GL_TRIANGLES, 0, 6);
     }
-    screenShader->setInt("screenTexture", 0);
-    screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
-
-
-
-    glBindTexture(GL_TEXTURE_2D, frameBuffer->getTextureId());
-
-    glDrawArrays(GL_TRIANGLES, 0, 6);
-
-
-//    GLubyte data[8*5*3];
-//
-//    glReadPixels(0, 0, 8, 5, GL_RGB, GL_UNSIGNED_BYTE, data);
-//
-//    for(int i = 0; i < 8*5; i++){
-//        LOGD("%u ", data[i * 3]);
-//    }
-//
-//    LOGD("End log");
-
-    glUseProgram(0);
-
-    checkGlError("Renderer::render");
-
+    checkGlError("Renderer::renderWithAATechnique");
 }
+
 
 void Renderer::drawScene() {
     glm::mat4 modelMatrix = bikeMatrix;
@@ -210,11 +226,9 @@ bool Renderer::init() {
 
     std::string vertexShader = "shaders/vertex.glsl";
     std::string fragmentShader = "shaders/phong.glsl";
-
-
-    phongShader = new Shader(vertexShader, fragmentShader); //TODO deletes
-
-    screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
+    phongShader = new Shader(vertexShader, fragmentShader);
+    aa1ScreenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
+    aa2screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader2 + ".glsl");
 
     checkGlError("Renderer::init");
 
@@ -225,15 +239,25 @@ void Renderer::resize(int w, int h) {
     width = w;
     height = h;
     if (aaTechnique == SSAA) {
-        frameBuffer->init(w * SSAA_FACTOR, h * SSAA_FACTOR);
+        frameBuffer->init(false, w * SSAA_FACTOR, h * SSAA_FACTOR);
     } else {
-        frameBuffer->init(w, h);
+        frameBuffer->init(aaTechnique == MSAA, w, h);
     }
+    if (aaTechnique != aaTechnique2) {
+        if (aaTechnique2 == SSAA) {
+            frameBuffer2->init(false, w * SSAA_FACTOR, h * SSAA_FACTOR);
+        } else {
+            frameBuffer2->init(aaTechnique2 == MSAA, w, h);
+        }
+
+    }
+    aaResultFrameBuffer->init(false, w, h);
+    aaResultFrameBuffer2->init(false, w, h);
     camera->setAspectRatio(((float) w / h));
     LOGD("Resize %d x %d", w, h);
 }
 
-void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::shape_t>& shapes) {
+void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::shape_t> &shapes) {
 
     if (sceneNodes.size() > 0) {
         return;
@@ -329,22 +353,17 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
     }
 
     //Load textures
-
     for (int i = 0; i < sceneNodes.size(); i++) {
         if (materials.size() > 0 && sceneNodes[i].material_id >= 0) {
             std::string diffuseTextureName = materials[sceneNodes[i].material_id].diffuse_texname;
             std::string specularTextureName = materials[sceneNodes[i].material_id].specular_texname;
             if (diffuseTextureName.size() > 0)
                 addTexture(diffuseTextureName, &sceneNodes[i].diffuseTextureId);
-            if(specularTextureName.size() > 0)
+            if (specularTextureName.size() > 0)
                 addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
         }
     }
-
-    //TODO temp
-    addTexture("textures/test/fxaa.png", &testTextureId);
-
-
+    addTexture("textures/test/fxaa.png", &testTextureId); //TODO temp
     // populate vertexData and indices from sceneNodes
     for (int i = 0; i < sceneNodes.size(); i++) {
         for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
@@ -355,51 +374,39 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
         }
         delete[] sceneNodes[i].vertexData;
     }
-
-
     glGenVertexArrays(1, &sceneVAO);
     glBindVertexArray(sceneVAO);
     glGenBuffers(1, &sceneVBO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
     glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(Vertex), &vertexData[0],
                  GL_STATIC_DRAW);
-
     vertexData.clear();
-
     // vertex attribute
     glEnableVertexAttribArray(VERTEX_INDEX);
     glVertexAttribPointer(VERTEX_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
-
     // normal attribute
     glEnableVertexAttribArray(NORMAL_INDEX);
     glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 3));
-
     //texcoords attribute
     glEnableVertexAttribArray(TEXCOORDS_INDEX);
     glVertexAttribPointer(TEXCOORDS_INDEX, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 6));
-
-
     glGenBuffers(1, &ibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint) * indices.size(), &indices[0],
                  GL_STATIC_DRAW);
 
-
     //plane vertex buffer when using FBOS
-
     float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
             // positions   // texCoords
             -1.0f, 1.0f, 0.0f, 1.0f,
             -1.0f, -1.0f, 0.0f, 0.0f,
             1.0f, -1.0f, 1.0f, 0.0f,
-
             -1.0f, 1.0f, 0.0f, 1.0f,
             1.0f, -1.0f, 1.0f, 0.0f,
             1.0f, 1.0f, 1.0f, 1.0f
     };
-
     glGenVertexArrays(1, &quadVAO);
     glGenBuffers(1, &quadVBO);
     glBindVertexArray(quadVAO);
@@ -410,21 +417,19 @@ void Renderer::createBuffers(tinyobj::attrib_t& attrib, std::vector<tinyobj::sha
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                           (void *) (2 * sizeof(float)));
-
     checkGlError("Renderer::createBuffers");
-
 }
 
 
 void Renderer::addTexture(std::string textureName, GLuint *textureId) {
 
-    if (textureCache.find(textureName) != textureCache.end()){
+    if (textureCache.find(textureName) != textureCache.end()) {
         *textureId = textureCache[textureName];
         return;
     }
 
     std::string originalName = textureName;
-    
+
     bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName,
                                                                    textureName);
     if (!isFilePresent) {
@@ -554,3 +559,21 @@ Renderer::~Renderer() {
 
 }
 
+void Renderer::zoom(float x, float y) {
+    zoomCenterX = (unsigned int) x;
+    zoomCenterY = (unsigned int) y;
+}
+
+std::string Renderer::findShader(unsigned int technique) {
+    switch (technique) {
+        case SSAA:
+            return "supersampling";
+        case FXAA:
+            return "fxaa";
+
+        case MSAA:
+        case NOAA:
+        default:
+            return "passthrough";
+    }
+}

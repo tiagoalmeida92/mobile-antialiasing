@@ -3,16 +3,20 @@ package com.talmeida.ndktest;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.View;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
-class GLES3JNIView extends GLSurfaceView {
+class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
 
     public static final int MSAA = 2;
+
     private boolean mAnimate;
     private String mModel;
     private int mAaTechnique = 0;
+    private int mAaTechnique2 = 0;
 
     private MainActivity mContext;
 
@@ -26,9 +30,10 @@ class GLES3JNIView extends GLSurfaceView {
         init(context);
     }
 
-    public GLES3JNIView(MainActivity context, int algorithm, String model, boolean animate) {
+    public GLES3JNIView(MainActivity context, int algorithm, int algorithm2, String model, boolean animate) {
         super(context);
         mAaTechnique = algorithm;
+        mAaTechnique2 = algorithm2;
         mModel = model;
         mAnimate = animate;
         init(context);
@@ -37,17 +42,19 @@ class GLES3JNIView extends GLSurfaceView {
     private void init(Context context) {
         mContext = (MainActivity) context;
 
-        if(mAaTechnique == MSAA) {
-            setEGLConfigChooser(new MultisampleConfigChooser());
-        }else{
+//        if(mAaTechnique == MSAA) {
+//            setEGLConfigChooser(new MultisampleConfigChooser());
+//        }else{
             setEGLConfigChooser(8, 8, 8, 0, 16, 0);
-        }
+//        }
 
         setEGLContextClientVersion(3); //OpenGL 3.0+
         setRenderer(new Renderer());
-        if(!mAnimate) {
-            setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
-        }
+//        if(!mAnimate) {
+//            setRenderMode(RENDERMODE_WHEN_DIRTY); //Renders only once, might not be ideal for some cases (can use requestRender())
+//        }
+        setPreserveEGLContextOnPause(true);
+        setOnTouchListener(this);
     }
 
     @Override
@@ -56,10 +63,25 @@ class GLES3JNIView extends GLSurfaceView {
         //setMeasuredDimension(400, 400);
     }
 
+    @Override
+    public boolean onTouch(View view, MotionEvent e) {
+        float x = e.getX();
+        float y = e.getY();
+
+        switch (e.getAction()) {
+            //case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_MOVE:
+                mContext.setOverlay(x, y);
+                GLES3JNILib.touch(x, y);
+        }
+
+        return true;
+    }
+
     private class Renderer implements GLSurfaceView.Renderer {
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {
             String pathToInternalDir = mContext.getFilesDir().getAbsolutePath();
-            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique, mModel, mAnimate);
+            GLES3JNILib.init(mContext.getAssets(), pathToInternalDir, mAaTechnique, mAaTechnique2, mModel, mAnimate);
         }
 
         public void onSurfaceChanged(GL10 gl, int width, int height) {

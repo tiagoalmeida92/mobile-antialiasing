@@ -23,5 +23,6 @@
 
 std::string GetFileName(std::string fileName);
 int64_t getTimeNs();
+int clamp(int val, int min, int max);
 
 #endif //MISC_H

@@ -8,7 +8,7 @@ void printGlString(const char *name, GLenum s) {
 bool checkGlError(const char *funcName) {
     GLint err = glGetError();
     if (err != GL_NO_ERROR) {
-        LOGE("GL error after %s(): 0x%08x\n", funcName, err);
+        LOGE("GL error after %s(): 0x%04x\n", funcName, err);
         exit(0);
     }
     return false;
