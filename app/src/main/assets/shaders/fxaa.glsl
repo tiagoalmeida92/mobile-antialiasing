@@ -3,7 +3,7 @@
 #define ITERATIONS 12
 #define SUBPIXEL_QUALITY 0.75
 
-const float EDGE_THRESHOLD_MIN = 0.0312;
+const float EDGE_THRESHOLD_MIN = 0.0625;//0.0312;
 const float EDGE_THRESHOLD_MAX  = 0.125;
 
 out vec3 fragColor;
