@@ -98,7 +98,8 @@ private:
     std::string shader;
     std::string shader2;
     std::string model;
-    int64_t last_frame_ns;
+    uint64_t last_frame_ms;
+    long cycle_ms;
 
     std::vector<SceneNode> sceneNodes;
     std::vector<GLuint> indices;

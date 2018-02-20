@@ -7,7 +7,7 @@ static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
 
-static const float ANIMATION_TIME = 1000.0f;
+static const float ANIMATION_TIME = 10000.0f;
 
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA
@@ -18,7 +18,9 @@ static int const SSAA_FACTOR = 2; // SSAA 4x
 Renderer::Renderer(RendererOptions options)
         : mEglContext(eglGetCurrentContext()) {
     background = glm::vec4(0.2f, 0.2f, 0.3f, 1.0f);
-    last_frame_ns = 0;
+    last_frame_ms = 0;
+    current_animation_angle = 0;
+    cycle_ms = 0;
     zoomSize = 50;
     zoomCenterX = zoomSize / 2;
     zoomCenterY = zoomSize / 2;
@@ -134,23 +136,23 @@ void Renderer::drawScene() {
     }
 
     if (movingCamera) {
-        int64_t nowNs = getTimeNs();
-        if (last_frame_ns > 0) {
-            float dt = float(nowNs - last_frame_ns) * 0.000000001f;
-            float step = 360.0f / ANIMATION_TIME;
-            current_animation_angle += dt * step;
-            if (current_animation_angle > 360) {
-                current_animation_angle = 0;
+        uint64_t nowMs = getTimeMs();
+        if (last_frame_ms > 0) {
+            cycle_ms += nowMs - last_frame_ms;
+            if (cycle_ms >= ANIMATION_TIME) {
+                cycle_ms = 0;
             }
+            current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
             LOGD("Current angle %f", current_animation_angle);
-            modelMatrix = glm::rotate(current_animation_angle, glm::vec3(0, 1, 0)) * modelMatrix;
-            if(model.compare("sponza") == 0){
-                modelMatrix = glm::translate(sponzaTranslate) * modelMatrix;
-            }else if(model.compare("bike") == 0){
-                modelMatrix = glm::translate(bikeTranslate) * modelMatrix;
-            }
+            modelMatrix = glm::rotate(modelMatrix, glm::radians(current_animation_angle), glm::vec3(0, 1, 0));
         }
-        last_frame_ns = nowNs;
+        last_frame_ms = nowMs;
+    }
+
+    if(model.compare("sponza") == 0){
+        modelMatrix = glm::translate(modelMatrix, sponzaTranslate);
+    }else if(model.compare("bike") == 0){
+        modelMatrix = glm::translate(modelMatrix, bikeTranslate);
     }
 
     phongShader->setMat4("Model", modelMatrix);
@@ -161,8 +163,8 @@ void Renderer::drawScene() {
 
     phongShader->setVec3("light.position", lightPos);
     phongShader->setVec3("light.ambient", glm::vec3(0.05f, 0.05f, 0.05f));
-    phongShader->setVec3("light.diffuse", glm::vec3(0.65f, 0.65f, 0.65f));
-    phongShader->setVec3("light.specular", glm::vec3(0.01f));
+    phongShader->setVec3("light.diffuse", glm::vec3(0.0f, 1.0f, 0.0f));
+    phongShader->setVec3("light.specular", glm::vec3(1.0f, 0.0f, 0.0f));
 
     glBindVertexArray(sceneVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);

@@ -19,10 +19,12 @@
 
 #include <stdio.h>
 #include <string>
+#include <sys/time.h>
 #include "logger.h"
 
 std::string GetFileName(std::string fileName);
 int64_t getTimeNs();
+unsigned long long int getTimeMs();
 int clamp(int val, int min, int max);
 
 #endif //MISC_H
