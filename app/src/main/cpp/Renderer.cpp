@@ -24,7 +24,7 @@ Renderer::Renderer(RendererOptions options)
     zoomCenterY = zoomSize / 2;
     camera = new Camera(45, 5, 1.0f, 1000);
 
-    this->lightPos = glm::vec3(0.5f, 0.0f, 2.0f);
+    this->lightPos = glm::vec3(0.0f, 1.0f, 1.0f);
 
     this->aaTechnique = options.aaTechnique;
     this->aaTechnique2 = options.aaTechnique2;
@@ -158,7 +158,7 @@ void Renderer::drawScene() {
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
+    phongShader->setVec3("light.ambient", glm::vec3(0.65f, 0.65f, 0.65f));
     phongShader->setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
     phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
