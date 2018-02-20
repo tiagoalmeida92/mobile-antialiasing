@@ -17,16 +17,19 @@ public:
     glm::mat4 getViewProjectionMatrix();
     glm::vec3 & getPosition();
 
+    glm::mat4 getViewMatrix();
+
+    glm::mat4 getProjectionMatrix();
+
 private:
     float fov;
     float nearDistance, farDistance;
     float aspectRatio;
 
     glm::mat4 viewMatrix;
+    glm::mat4 projectionMatrix;
     glm::mat4 viewProjectionMatrix;
-
     glm::vec3 cameraPosition;
-
 
 };
 

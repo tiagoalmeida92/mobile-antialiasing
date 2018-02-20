@@ -140,7 +140,6 @@ void Renderer::drawScene() {
         int64_t nowNs = getTimeNs();
         if (last_frame_ns > 0) {
             float dt = float(nowNs - last_frame_ns) * 0.000000001f;
-
             float step = 360.0f / ANIMATION_TIME;
             current_animation_angle += dt * step;
             if (current_animation_angle > 360) {
@@ -153,14 +152,15 @@ void Renderer::drawScene() {
     }
 
     phongShader->setMat4("Model", modelMatrix);
-    phongShader->setMat3("NormalMatrix", transpose(inverse(modelMatrix)));
-    phongShader->setMat4("VP", camera->getViewProjectionMatrix());
+    phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
+    phongShader->setMat4("V", camera->getViewMatrix());
+    phongShader->setMat4("P", camera->getProjectionMatrix());
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
     phongShader->setVec3("light.ambient", glm::vec3(0.65f, 0.65f, 0.65f));
     phongShader->setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
-    phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+    phongShader->setVec3("light.specular", glm::vec3(0.5f, 0.5f, 0.5f));
 
     glBindVertexArray(sceneVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
@@ -200,7 +200,6 @@ bool Renderer::init() {
     if (isMtlFilePresent) {
         mtlFile = mtlFile.substr(0, mtlFile.find_last_of("\\/") + 1);
     }
-
 
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;

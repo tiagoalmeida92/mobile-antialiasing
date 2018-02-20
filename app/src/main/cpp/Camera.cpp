@@ -20,23 +20,23 @@ void Camera::setPosition(glm::vec3 position){
     viewMatrix = glm::lookAt(cameraPosition,
                              glm::vec3(0, 0, 0),
                              glm::vec3(0, 1, 0));
-    glm::mat4 projectionMat = glm::perspective(glm::radians(fov),
+    projectionMatrix = glm::perspective(glm::radians(fov),
                                                aspectRatio,
                                                nearDistance,
                                                farDistance);
 
-    viewProjectionMatrix = projectionMat * viewMatrix;
+    viewProjectionMatrix = projectionMatrix * viewMatrix;
 }
 
 void Camera::setAspectRatio(float value) {
 
     aspectRatio = value;
-    glm::mat4 projectionMat = glm::perspective(glm::radians(fov),
+    projectionMatrix = glm::perspective(glm::radians(fov),
                                                aspectRatio,
                                                nearDistance,
                                                farDistance);
 
-    viewProjectionMatrix = projectionMat * viewMatrix;
+    viewProjectionMatrix = projectionMatrix * viewMatrix;
 }
 
 glm::mat4 Camera::getViewProjectionMatrix() {
@@ -46,4 +46,12 @@ glm::mat4 Camera::getViewProjectionMatrix() {
 glm::vec3 & Camera::getPosition() {
     return cameraPosition;
 
+}
+
+glm::mat4 Camera::getViewMatrix() {
+    return viewMatrix;
+}
+
+glm::mat4 Camera::getProjectionMatrix() {
+    return projectionMatrix;
 }
