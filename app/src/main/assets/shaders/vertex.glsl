@@ -5,7 +5,8 @@ layout(location = 1) in vec3 normal;
 layout(location = 2) in vec2 texCoords;
 
 uniform mat4 Model;
-uniform mat4 VP;
+uniform mat4 V;
+uniform mat4 P;
 uniform mat4 NormalMatrix;
 
 out vec3 FragPos;
