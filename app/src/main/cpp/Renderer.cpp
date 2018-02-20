@@ -24,7 +24,7 @@ Renderer::Renderer(RendererOptions options)
     zoomCenterY = zoomSize / 2;
     camera = new Camera(45, 5, 1.0f, 1000);
 
-    this->lightPos = glm::vec3(0.0f, 1.0f, 1.0f);
+    this->lightPos = glm::vec3(0.0f, 0.0f, 0.0f);
 
     this->aaTechnique = options.aaTechnique;
     this->aaTechnique2 = options.aaTechnique2;
@@ -79,9 +79,7 @@ void Renderer::render() {
 }
 
 
-void
-Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
-                                Shader *screenShader) {
+void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo, Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -125,7 +123,6 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     checkGlError("Renderer::renderWithAATechnique");
 }
 
-
 void Renderer::drawScene() {
     glm::mat4 modelMatrix = bikeMatrix;
     if (model.compare("cage") == 0) {
@@ -145,8 +142,13 @@ void Renderer::drawScene() {
             if (current_animation_angle > 360) {
                 current_animation_angle = 0;
             }
-            //LOGD("Current angle %f", current_animation_angle);
-            modelMatrix = modelMatrix * glm::rotate(current_animation_angle, glm::vec3(0, 1, 0));
+            LOGD("Current angle %f", current_animation_angle);
+            modelMatrix = glm::rotate(current_animation_angle, glm::vec3(0, 1, 0)) * modelMatrix;
+            if(model.compare("sponza") == 0){
+                modelMatrix = glm::translate(sponzaTranslate) * modelMatrix;
+            }else if(model.compare("bike") == 0){
+                modelMatrix = glm::translate(bikeTranslate) * modelMatrix;
+            }
         }
         last_frame_ns = nowNs;
     }
@@ -158,9 +160,9 @@ void Renderer::drawScene() {
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient", glm::vec3(0.65f, 0.65f, 0.65f));
-    phongShader->setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
-    phongShader->setVec3("light.specular", glm::vec3(0.5f, 0.5f, 0.5f));
+    phongShader->setVec3("light.ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+    phongShader->setVec3("light.diffuse", glm::vec3(0.65f, 0.65f, 0.65f));
+    phongShader->setVec3("light.specular", glm::vec3(0.01f));
 
     glBindVertexArray(sceneVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
@@ -419,7 +421,6 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     checkGlError("Renderer::createBuffers");
 }
 
-
 void Renderer::addTexture(std::string textureName, GLuint *textureId) {
 
     if (textureCache.find(textureName) != textureCache.end()) {
@@ -455,7 +456,6 @@ void Renderer::addTexture(std::string textureName, GLuint *textureId) {
     textureCache[originalName] = *textureId;
 
 }
-
 
 void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
 
@@ -569,7 +569,6 @@ std::string Renderer::findShader(unsigned int technique) {
             return "supersampling";
         case FXAA:
             return "fxaa";
-
         case MSAA:
         case NOAA:
         default:

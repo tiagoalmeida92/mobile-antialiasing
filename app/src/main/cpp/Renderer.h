@@ -111,30 +111,34 @@ private:
 
 
     glm::mat4 cageMatrix
-            = translate(glm::vec3(0.0f, 0.0f, 0.0f)) *
+            =
               rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
               rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
               scale(glm::vec3(.04f, .04f, .04f));
 
     glm::mat4 bikeMatrix
-            = glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
-              glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+            =
+              //glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
 
+    glm::vec3 bikeTranslate = glm::vec3(0.0f, -1.0f, 0.0f);
+
     glm::mat4 hairBallMatrix
-            = glm::translate(glm::vec3(0.0f, 0.0f, 0.0f)) *
+            =
               glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(0.35f, 0.35f, 0.35f));
 
     glm::mat4 sponzaMatrix
-            = glm::translate(glm::vec3(0.0f, -3.0f, 5.0f)) *
+            =
               glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(90.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
 
-    float current_animation_angle;
+    glm::vec3 sponzaTranslate = glm::vec3(0.0f, -3.0f, 5.0f);
+
+    float current_animation_angle = 0;
 
 
     GLuint testTextureId;
