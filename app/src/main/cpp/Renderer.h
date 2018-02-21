@@ -126,15 +126,21 @@ private:
             scale(glm::vec3(.025f));
 
     glm::mat4 bikeMatrix
-            = glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
+            = glm::translate(glm::vec3(0.0f, -1.2f, 0.0f)) *
               //glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
               glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
               glm::scale(glm::vec3(1.55f));
 
+    glm::mat4 cubeMatrix
+            = glm::translate(glm::vec3(0.0f, -1.2f, 0.0f)) *
+              glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              glm::scale(glm::vec3(1.55f));
+
     glm::mat4 hairBallMatrix =
-            glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-            glm::scale(glm::vec3(0.30f));
+//            glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+//            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+            glm::scale(glm::vec3(0.25f));
 
     glm::mat4 sponzaMatrix =
             glm::translate(glm::vec3(0.0f, -50.0f, 0.0f)) *

@@ -38,12 +38,13 @@ public class MainActivity extends AppCompatActivity {
         mZoomIndicatorView.setLayoutParams(new FrameLayout.LayoutParams(75, 75));
         mZoomIndicatorView.setBackgroundResource(R.color.zoomIndicator);
         if(algorithm != algorithm2) {
-            mZoomIndicatorView.setVisibility(View.GONE);
             mZoomBackgroundView = getLayoutInflater().inflate(R.layout.zoom_area, frameLayout);
             TextView tvTechnique1 = mZoomBackgroundView.findViewById(R.id.technique1);
             tvTechnique1.setText(mTechnique);
             TextView tvTechnique2 = mZoomBackgroundView.findViewById(R.id.technique2);
             tvTechnique2.setText(mTechnique2);
+        }else{
+            mZoomIndicatorView.setVisibility(View.GONE);
         }
         frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);

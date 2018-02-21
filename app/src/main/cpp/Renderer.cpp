@@ -26,7 +26,7 @@ Renderer::Renderer(RendererOptions options)
     zoomCenterY = zoomSize / 2;
     camera = new Camera(45, 3, 1.0f, 1000);
 
-    this->lightPos = glm::vec3(0.0f, 0.0f, 5.0f);
+    this->lightPos = glm::vec3(0.0f, 5.0f, 5.0f);
 
     this->aaTechnique = options.aaTechnique;
     this->aaTechnique2 = options.aaTechnique2;
@@ -131,6 +131,8 @@ void Renderer::drawScene() {
         modelMatrix = sponzaMatrix;
     } else if (model.compare("hairball") == 0) {
         modelMatrix = hairBallMatrix;
+    } else if(model.compare("cube") == 0){
+        modelMatrix = cubeMatrix;
     }
 
     if (movingCamera) {
@@ -154,8 +156,8 @@ void Renderer::drawScene() {
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient", glm::vec3(0.20f));
-    phongShader->setVec3("light.diffuse", glm::vec3(1.0f));
+    phongShader->setVec3("light.ambient", glm::vec3(0.30f));
+    phongShader->setVec3("light.diffuse", glm::vec3(0.70f));
     phongShader->setVec3("light.specular", glm::vec3(1.0f));
 
     glBindVertexArray(sceneVAO);
@@ -492,17 +494,20 @@ void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
 
 tinyobj::material_t Renderer::getDefaultMaterial() {
     tinyobj::material_t material = tinyobj::material_t();
-    material.ambient[0] = 0.117f;
-    material.ambient[1] = 0.117f;
-    material.ambient[2] = 0.117f;
+    float ambient = 1;
+    material.ambient[0] = ambient;
+    material.ambient[1] = ambient;
+    material.ambient[2] = ambient;
 
-    material.diffuse[0] = 1;
-    material.diffuse[1] = 1;
-    material.diffuse[2] = 1;
+    float diffuse = 1;
+    material.diffuse[0] = diffuse;
+    material.diffuse[1] = diffuse;
+    material.diffuse[2] = diffuse;
 
-    material.specular[0] = 0;
-    material.specular[1] = 0;
-    material.specular[2] = 0;
+    float specular = 1;
+    material.specular[0] = specular;
+    material.specular[1] = specular;
+    material.specular[2] = specular;
 
     material.shininess = 7.84f;
 
