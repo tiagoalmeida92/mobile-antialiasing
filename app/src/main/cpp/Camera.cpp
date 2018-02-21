@@ -7,9 +7,10 @@ Camera::Camera(float fov, float zPosition, float nearDistance, float farDistance
     this->farDistance = farDistance;
 
     this->cameraPosition = glm::vec3(0, 0, zPosition);
+    this->cameraCenter = glm::vec3(0, 0, 0);
 
     viewMatrix = glm::lookAt(cameraPosition,
-                                       glm::vec3(0, 0, 0),
+                                       cameraCenter,
                                        glm::vec3(0, 1, 0));
 
 
@@ -43,8 +44,8 @@ glm::mat4 Camera::getViewProjectionMatrix() {
     return viewProjectionMatrix;
 }
 
-glm::vec3 & Camera::getPosition() {
-    return cameraPosition;
+glm::vec3 Camera::getPosition() {
+    return (rotationY * (cameraPosition - cameraCenter)) + cameraCenter;;
 
 }
 
@@ -54,4 +55,9 @@ glm::mat4 Camera::getViewMatrix() {
 
 glm::mat4 Camera::getProjectionMatrix() {
     return projectionMatrix;
+}
+
+void Camera::setRotationY(glm::mat3 matrix) {
+    glm::vec3 newPosition = (matrix * (cameraPosition - cameraCenter)) + cameraCenter;
+    viewMatrix = glm::lookAt(newPosition, cameraCenter, glm::vec3(0,1,0));
 }

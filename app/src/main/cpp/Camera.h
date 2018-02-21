@@ -15,11 +15,13 @@ public:
     void setPosition(glm::vec3 position);
     void setAspectRatio(float value);
     glm::mat4 getViewProjectionMatrix();
-    glm::vec3 & getPosition();
+    glm::vec3 getPosition();
 
     glm::mat4 getViewMatrix();
 
     glm::mat4 getProjectionMatrix();
+
+    void setRotationY(glm::mat3 matrix);
 
 private:
     float fov;
@@ -31,6 +33,8 @@ private:
     glm::mat4 viewProjectionMatrix;
     glm::vec3 cameraPosition;
 
+    glm::vec3 cameraCenter;
+    glm::mat3 rotationY;
 };
 
 

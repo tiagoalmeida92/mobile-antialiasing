@@ -7,7 +7,7 @@ static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
 
-static const float ANIMATION_TIME = 10000.0f;
+static const float ANIMATION_TIME = 15000.0f;
 
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA
@@ -26,7 +26,7 @@ Renderer::Renderer(RendererOptions options)
     zoomCenterY = zoomSize / 2;
     camera = new Camera(45, 5, 1.0f, 1000);
 
-    this->lightPos = glm::vec3(0.0f, 0.0f, 0.0f);
+    this->lightPos = glm::vec3(0.0f, 0.0f, 1.0f);
 
     this->aaTechnique = options.aaTechnique;
     this->aaTechnique2 = options.aaTechnique2;
@@ -38,8 +38,6 @@ Renderer::Renderer(RendererOptions options)
     aaResultFrameBuffer = new FrameBuffer();
     shader = findShader(aaTechnique);
     shader2 = findShader(aaTechnique2);
-
-
 }
 
 Renderer *createRenderer(RendererOptions options) {
@@ -143,16 +141,10 @@ void Renderer::drawScene() {
                 cycle_ms = 0;
             }
             current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
-            LOGD("Current angle %f", current_animation_angle);
-            modelMatrix = glm::rotate(modelMatrix, glm::radians(current_animation_angle), glm::vec3(0, 1, 0));
+            //LOGD("Current angle %f", current_animation_angle);
+            camera->setRotationY(glm::mat3(glm::rotate(glm::radians(current_animation_angle), glm::vec3(0, 1, 0))));
         }
         last_frame_ms = nowMs;
-    }
-
-    if(model.compare("sponza") == 0){
-        modelMatrix = glm::translate(modelMatrix, sponzaTranslate);
-    }else if(model.compare("bike") == 0){
-        modelMatrix = glm::translate(modelMatrix, bikeTranslate);
     }
 
     phongShader->setMat4("Model", modelMatrix);
@@ -162,9 +154,9 @@ void Renderer::drawScene() {
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient", glm::vec3(0.05f, 0.05f, 0.05f));
-    phongShader->setVec3("light.diffuse", glm::vec3(0.0f, 1.0f, 0.0f));
-    phongShader->setVec3("light.specular", glm::vec3(1.0f, 0.0f, 0.0f));
+    phongShader->setVec3("light.ambient", glm::vec3(0.15f));
+    phongShader->setVec3("light.diffuse", glm::vec3(1.0f));
+    phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
     glBindVertexArray(sceneVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
@@ -554,10 +546,6 @@ Renderer::~Renderer() {
 //        delete phongShader;
 //        delete screenShader;
 //    }
-
-
-
-
 }
 
 void Renderer::zoom(float x, float y) {
