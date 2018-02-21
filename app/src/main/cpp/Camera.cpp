@@ -45,7 +45,7 @@ glm::mat4 Camera::getViewProjectionMatrix() {
 }
 
 glm::vec3 Camera::getPosition() {
-    return (rotationY * (cameraPosition - cameraCenter)) + cameraCenter;;
+    return rotationY * cameraPosition;
 
 }
 
@@ -57,7 +57,8 @@ glm::mat4 Camera::getProjectionMatrix() {
     return projectionMatrix;
 }
 
-void Camera::setRotationY(glm::mat3 matrix) {
-    glm::vec3 newPosition = (matrix * (cameraPosition - cameraCenter)) + cameraCenter;
+void Camera::setRotationY(glm::mat4 matrix) {
+    rotationY = matrix;
+    glm::vec3 newPosition = glm::mat3(matrix) * cameraPosition;
     viewMatrix = glm::lookAt(newPosition, cameraCenter, glm::vec3(0,1,0));
 }

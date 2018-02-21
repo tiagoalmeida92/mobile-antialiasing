@@ -62,11 +62,17 @@ public:
 
 private:
     std::string findShader(unsigned int technique);
+
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
+
     void addTexture(std::string textureName, GLuint *textureId);
+
     void setMaterial(tinyobj::material_t &param, SceneNode &node);
+
     tinyobj::material_t getDefaultMaterial();
+
     void renderWithAATechnique(unsigned int technique, FrameBuffer *, FrameBuffer *, Shader *);
+
     void drawScene();
 
     const EGLContext mEglContext;
@@ -112,39 +118,29 @@ private:
     GLuint quadVBO;
     GLuint ibo;
 
-
-    glm::mat4 cageMatrix
-            =
-              rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
-              rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
-              scale(glm::vec3(.04f, .04f, .04f));
-
-    glm::mat4 bikeMatrix
-            =
-            glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
-              //glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-              glm::scale(glm::vec3(2.2f, 2.2f, 2.2f));
-
-    glm::mat4 hairBallMatrix
-            =
-              glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
-              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
-              glm::scale(glm::vec3(0.35f, 0.35f, 0.35f));
-
-    glm::mat4 sponzaMatrix
-            =
-                glm::translate(glm::vec3(0.0f, -3.0f, 0.0f)) *
-              glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
-              glm::rotate(glm::radians(90.0f), glm::vec3(0, 1, 0)) *
-              glm::scale(glm::vec3(0.01f, 0.01f, 0.01f));
-
-
-
-
-
     GLuint testTextureId;
 
+    glm::mat4 cageMatrix =
+            rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
+            rotate(glm::radians(35.0f), glm::vec3(0, 1, 0)) *
+            scale(glm::vec3(.025f));
+
+    glm::mat4 bikeMatrix
+            = glm::translate(glm::vec3(0.0f, -1.0f, 0.0f)) *
+              //glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+              glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+              glm::scale(glm::vec3(1.55f));
+
+    glm::mat4 hairBallMatrix =
+            glm::rotate(glm::radians(15.0f), glm::vec3(1, 0, 0)) *
+            glm::rotate(glm::radians(65.0f), glm::vec3(0, 1, 0)) *
+            glm::scale(glm::vec3(0.30f));
+
+    glm::mat4 sponzaMatrix =
+            glm::translate(glm::vec3(0.0f, -50.0f, 0.0f)) *
+            glm::rotate(glm::radians(0.0f), glm::vec3(1, 0, 0)) *
+            glm::rotate(glm::radians(90.0f), glm::vec3(0, 1, 0)) *
+            glm::scale(glm::vec3(0.1f));
 
 
 };

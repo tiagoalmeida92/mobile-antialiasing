@@ -21,7 +21,7 @@ public:
 
     glm::mat4 getProjectionMatrix();
 
-    void setRotationY(glm::mat3 matrix);
+    void setRotationY(glm::mat4 matrix);
 
 private:
     float fov;

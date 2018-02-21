@@ -24,9 +24,9 @@ Renderer::Renderer(RendererOptions options)
     zoomSize = 50;
     zoomCenterX = zoomSize / 2;
     zoomCenterY = zoomSize / 2;
-    camera = new Camera(45, 5, 1.0f, 1000);
+    camera = new Camera(45, 3, 1.0f, 1000);
 
-    this->lightPos = glm::vec3(0.0f, 0.0f, 1.0f);
+    this->lightPos = glm::vec3(0.0f, 0.0f, 5.0f);
 
     this->aaTechnique = options.aaTechnique;
     this->aaTechnique2 = options.aaTechnique2;
@@ -57,16 +57,16 @@ void Renderer::render() {
     glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT,
                       GL_LINEAR);
 
-    // zoom rectangle
-    int invertedY = std::abs((int) zoomCenterY - height - 1);
-    int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
-    int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
-    int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
-    int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
-    //First technique zoom
-    glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
-                      GL_NEAREST);
     if (aaTechnique != aaTechnique2) {
+        // zoom rectangle
+        int invertedY = std::abs((int) zoomCenterY - height - 1);
+        int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
+        int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
+        int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
+        int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
+        //First technique zoom
+        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
+                          GL_NEAREST);
         renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -142,7 +142,7 @@ void Renderer::drawScene() {
             }
             current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
             //LOGD("Current angle %f", current_animation_angle);
-            camera->setRotationY(glm::mat3(glm::rotate(glm::radians(current_animation_angle), glm::vec3(0, 1, 0))));
+            camera->setRotationY(glm::rotate(glm::radians(current_animation_angle), glm::vec3(0, 1, 0)));
         }
         last_frame_ms = nowMs;
     }
@@ -154,9 +154,9 @@ void Renderer::drawScene() {
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient", glm::vec3(0.15f));
+    phongShader->setVec3("light.ambient", glm::vec3(0.20f));
     phongShader->setVec3("light.diffuse", glm::vec3(1.0f));
-    phongShader->setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+    phongShader->setVec3("light.specular", glm::vec3(1.0f));
 
     glBindVertexArray(sceneVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
