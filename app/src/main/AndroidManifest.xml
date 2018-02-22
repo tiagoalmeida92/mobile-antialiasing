@@ -25,7 +25,8 @@
             <!--</intent-filter>-->
         </activity>
         <activity android:name=".ChooserActivity"
-            android:screenOrientation="sensorLandscape">
+            android:screenOrientation="sensorLandscape"
+                  android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

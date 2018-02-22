@@ -144,7 +144,7 @@ void Renderer::drawScene() {
             }
             current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
             //LOGD("Current angle %f", current_animation_angle);
-            camera->setRotationY(glm::rotate(glm::radians(current_animation_angle), glm::vec3(0, 1, 0)));
+            camera->setRotationY(glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
         }
         last_frame_ms = nowMs;
     }
@@ -156,9 +156,9 @@ void Renderer::drawScene() {
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
-    phongShader->setVec3("light.ambient", glm::vec3(0.30f));
-    phongShader->setVec3("light.diffuse", glm::vec3(0.70f));
-    phongShader->setVec3("light.specular", glm::vec3(1.0f));
+    phongShader->setVec3("light.ambient", glm::vec3(0.65f));
+    phongShader->setVec3("light.diffuse", glm::vec3(1.00f));
+    phongShader->setVec3("light.specular", glm::vec3(1.00f));
 
     glBindVertexArray(sceneVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
