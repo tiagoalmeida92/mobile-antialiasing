@@ -10,7 +10,7 @@ static const int TEXCOORDS_INDEX = 2;
 static const float ANIMATION_TIME = 15000.0f;
 
 enum AATechniques {
-    NOAA, SSAA, MSAA, FXAA
+    NOAA, SSAA, MSAA, FXAA, SMAA
 };
 
 static int const SSAA_FACTOR = 2; // SSAA 4x
