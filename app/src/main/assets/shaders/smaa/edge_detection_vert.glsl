@@ -11,7 +11,7 @@ out vec4 offset1;
 out vec4 offset2;
 
 uniform sampler2D screenTexture;
-uniform vec2 inverseScreenSize;
+uniform vec4 inverseScreenSize;
 
 #define SMAA_GLSL_3
 #define SMAA_PRESET_HIGH
@@ -21,7 +21,12 @@ uniform vec2 inverseScreenSize;
 
 #include "shaders/smaa/smaa.glsl"
 
+vec2 flipTexCoord(in vec2 tc) {
+    return tc * vec2(1.0, -1.0) + vec2(0.0, 1.0);
+}
+
 void main() {
+    TexCoords = flipTexCoord(aTexCoords);
     vec4 offsets[3];
     offsets[0] = vec4(0.0, 0.0, 0.0, 0.0);
     offsets[1] = vec4(0.0, 0.0, 0.0, 0.0);
@@ -31,5 +36,6 @@ void main() {
     offset1 = offsets[1];
     offset2 = offsets[2];
     gl_Position = vec4(aPos.x, aPos.y, 0.0f, 1.0f);
-    TexCoords = aTexCoords;
+
+
 }

@@ -56,7 +56,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame) {
     edgeDetection->use();
     glActiveTexture(GL_TEXTURE0);
     edgeDetection->setInt("screenTexture", 0);
-    edgeDetection->setVec2("inverseScreenSize", glm::vec2(1.0f / width, 1.0f / height));
+    edgeDetection->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, 0.0f, 0.0f));
     glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
 
 

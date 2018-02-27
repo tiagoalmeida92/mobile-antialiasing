@@ -35,6 +35,11 @@ void Shader::setVec3(const std::string &name, glm::vec3 vec) {
     glUniform3f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z);
 }
 
+void Shader::setVec4(const std::string &name, glm::vec4 vec) {
+    glUniform4f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z, vec.w);
+}
+
+
 void Shader::setMat4(const std::string &name, glm::mat4 mat) {
     glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
 }
@@ -80,14 +85,14 @@ bool ReadShaderCode(std::string &shaderCode, std::string &shaderFileName) {
                 shaderCode += Line;
                 first = false;
             } else {
-                if(Line.compare("#include") == 0){
+                if(Line.find("#include") != std::string::npos){
                     unsigned start = Line.find('\"');
                     unsigned end = Line.find('\"', start + 1);
                     std::string file = Line.substr(start + 1, end - start - 1);
 
                     std::string include;
                     ReadShaderCode(include, file);
-                    
+
                     shaderCode+= "\n" + include;
 
                 }else{

@@ -10,7 +10,7 @@ in vec4 offset2;
 out vec4 outColor;
 
 uniform sampler2D screenTexture;
-uniform vec2 inverseScreenSize;
+uniform vec4 inverseScreenSize;
 
 #define SMAA_GLSL_3
 #define SMAA_PRESET_HIGH
