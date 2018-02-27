@@ -1,0 +1,39 @@
+#ifndef NDK_OPENGL3_SMAA_H
+#define NDK_OPENGL3_SMAA_H
+
+#include "FrameBuffer.h"
+#include "smaa/AreaTex.h"
+#include "smaa/SearchTex.h"
+#include "utils/myShader.h"
+#include "utils/opengl.h"
+
+class SMAA {
+public:
+    SMAA();
+
+    void createTextures();
+
+    GLuint areaTextureId;
+    GLuint searchTextureId;
+
+    void execute(FrameBuffer *inFrame, FrameBuffer *outFrame);
+
+    void createShaders();
+
+    Shader *edgeDetection;
+    Shader *blendingWeightCalculation;
+    Shader *neightborhoodBlending;
+
+    void createFramebuffers();
+
+    FrameBuffer *edgesFbo;
+    FrameBuffer *blendFbo;
+
+    int width;
+    int height;
+
+    void setViewport(int width, int height);
+};
+
+
+#endif //NDK_OPENGL3_SMAA_H

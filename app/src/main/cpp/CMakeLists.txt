@@ -24,6 +24,7 @@ add_library( # Sets the name of the library.
               Renderer.cpp
               Camera.cpp
               FrameBuffer.cpp
+              SMAA.cpp
               utils/opengl.cpp
               utils/myJNIHelper.cpp
               utils/misc.cpp

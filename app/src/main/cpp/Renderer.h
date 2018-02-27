@@ -22,6 +22,7 @@
 
 #include "Camera.h"
 #include "FrameBuffer.h"
+#include "SMAA.h"
 
 struct RendererOptions {
     unsigned int aaTechnique;
@@ -104,6 +105,7 @@ private:
     std::string shader;
     std::string shader2;
     std::string model;
+    SMAA * smaa;
 
     float current_animation_angle;
     uint64_t last_frame_ms;

@@ -10,7 +10,7 @@ static const int TEXCOORDS_INDEX = 2;
 static const float ANIMATION_TIME = 15000.0f;
 
 enum AATechniques {
-    NOAA, SSAA, MSAA, FXAA, SMAA
+    NOAA, SSAA, MSAA, FXAA, eSMAA
 };
 
 static int const SSAA_FACTOR = 2; // SSAA 4x
@@ -38,6 +38,7 @@ Renderer::Renderer(RendererOptions options)
     aaResultFrameBuffer = new FrameBuffer();
     shader = findShader(aaTechnique);
     shader2 = findShader(aaTechnique2);
+    smaa = new SMAA();
 }
 
 Renderer *createRenderer(RendererOptions options) {
@@ -54,7 +55,7 @@ void Renderer::render() {
 
     glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, width - 1, height - 1, 0, 0, width - 1, height - 1, GL_COLOR_BUFFER_BIT,
+    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT,
                       GL_LINEAR);
 
     if (aaTechnique != aaTechnique2) {
@@ -102,6 +103,14 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
 //    }else if(technique == SSAA){
 //        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
 //        glBlitFramebuffer(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    } else if(technique == eSMAA){
+        glViewport(0, 0, width, height);
+        glClearColor(background.r, background.g, background.b, background.a);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
+        glBindVertexArray(quadVAO);
+        smaa->execute(fbo, aaResultFbo);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -250,6 +259,7 @@ void Renderer::resize(int w, int h) {
     }
     aaResultFrameBuffer->init(false, w, h);
     aaResultFrameBuffer2->init(false, w, h);
+    smaa->setViewport(w, h);
     camera->setAspectRatio(((float) w / h));
     LOGD("Resize %d x %d", w, h);
 }
