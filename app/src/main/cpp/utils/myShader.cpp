@@ -80,7 +80,20 @@ bool ReadShaderCode(std::string &shaderCode, std::string &shaderFileName) {
                 shaderCode += Line;
                 first = false;
             } else {
-                shaderCode += "\n" + Line;
+                if(Line.compare("#include") == 0){
+                    unsigned start = Line.find('\"');
+                    unsigned end = Line.find('\"', start + 1);
+                    std::string file = Line.substr(start + 1, end - start - 1);
+
+                    std::string include;
+                    ReadShaderCode(include, file);
+                    
+                    shaderCode+= "\n" + include;
+
+                }else{
+                    shaderCode += "\n" + Line;
+                }
+
             }
         }
         shaderStream.close();
