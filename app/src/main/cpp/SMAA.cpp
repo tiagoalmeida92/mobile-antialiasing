@@ -54,15 +54,18 @@ void SMAA::createFramebuffers() {
 }
 
 void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer) {
-    //First pass
-    edgesFbo->bind();
     glm::vec4 background = renderer->background;
+    glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
+
+    //First pass Edge detection
+    edgesFbo->bind();
     glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     edgeDetection->use();
-    edgeDetection->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, width, height));
+
+    edgeDetection->setVec4("screenMetrics", screenMetrics);
     edgeDetection->setInt("screenTexture", 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
@@ -72,7 +75,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glEnableVertexAttribArray(1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    //Second pass
+    //Second pass Blending Weight calculation
     outFrame->bind();
     glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
@@ -83,7 +86,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     blendingWeightCalculation->setInt("edgesTex", 0);
     blendingWeightCalculation->setInt("areaTex", 1);
     blendingWeightCalculation->setInt("searchTex", 2);
-    blendingWeightCalculation->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, width, height));
+    blendingWeightCalculation->setVec4("screenMetrics", screenMetrics);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, edgesFbo->getTextureId());
@@ -98,6 +101,8 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);*/
     glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    //Third pass Neighborhood blending
 
 
 
