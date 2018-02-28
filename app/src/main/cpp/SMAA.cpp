@@ -50,8 +50,8 @@ void SMAA::createShaders() {
                                "shaders/smaa/edge_detection_frag.glsl");
     blendingWeightCalculation = new Shader("shaders/smaa/blend_height_calc_vert.glsl",
                                            "shaders/smaa/blend_height_calc_frag.glsl");
-    /*neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
-                                       "shaders/smaa/neighborhood_blending_frag.glsl");*/
+    neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
+                                       "shaders/smaa/neighborhood_blending_frag.glsl");
 }
 
 void SMAA::setViewport(int width, int height) {
@@ -91,7 +91,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     //Second pass Blending Weight calculation
-    outFrame->bind();
+    blendFbo->bind();
     glViewport(0, 0, width, height);
     glClearColor(0,0,0,0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -118,6 +118,22 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     //Third pass Neighborhood blending
+    outFrame->bind();
+    glViewport(0, 0, width, height);
+    glClearColor(0,0,0,0);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    neightborhoodBlending->use();
+    neightborhoodBlending->setInt("colorTex", 0);
+    neightborhoodBlending->setInt("blendTex", 0);
+    neightborhoodBlending->setVec4("screenMetrics", screenMetrics);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, blendFbo->getTextureId());
+
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 
 
 
