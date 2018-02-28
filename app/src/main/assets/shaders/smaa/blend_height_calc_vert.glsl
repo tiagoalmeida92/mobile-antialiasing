@@ -11,7 +11,6 @@ out vec4 offset0;
 out vec4 offset1;
 out vec4 offset2;
 
-uniform sampler2D screenTexture;
 uniform vec4 inverseScreenSize;
 
 #define SMAA_GLSL_3
@@ -28,7 +27,7 @@ vec2 flipTexCoord(in vec2 tc) {
 
 void main() {
 
-    TexCoords = flipTexCoord(TexCoords);
+    TexCoords = flipTexCoord(aTexCoords);
 
     vec4 offsets[3];
     offsets[0] = vec4(0.0, 0.0, 0.0, 0.0);

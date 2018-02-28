@@ -23,6 +23,7 @@
 #include "Camera.h"
 #include "FrameBuffer.h"
 #include "SMAA.h"
+class SMAA;
 
 struct RendererOptions {
     unsigned int aaTechnique;
@@ -61,6 +62,9 @@ public:
 
     void zoom(float d, float d1);
 
+    glm::vec4 background;
+    GLuint quadVAO;
+    GLuint quadVBO;
 private:
     std::string findShader(unsigned int technique);
 
@@ -77,7 +81,6 @@ private:
     void drawScene();
 
     const EGLContext mEglContext;
-    glm::vec4 background;
 
     std::vector<tinyobj::material_t> materials;
     std::map<std::string, GLuint> textureCache;
@@ -116,8 +119,6 @@ private:
 
     GLuint sceneVAO;
     GLuint sceneVBO;
-    GLuint quadVAO;
-    GLuint quadVBO;
     GLuint ibo;
 
     GLuint testTextureId;

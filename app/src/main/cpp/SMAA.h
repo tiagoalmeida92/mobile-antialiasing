@@ -6,6 +6,8 @@
 #include "smaa/SearchTex.h"
 #include "utils/myShader.h"
 #include "utils/opengl.h"
+#include "Renderer.h"
+class Renderer;
 
 class SMAA {
 public:
@@ -16,7 +18,7 @@ public:
     GLuint areaTextureId;
     GLuint searchTextureId;
 
-    void execute(FrameBuffer *inFrame, FrameBuffer *outFrame);
+    void execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer);
 
     void createShaders();
 

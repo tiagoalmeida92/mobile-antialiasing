@@ -1,4 +1,5 @@
 #include "SMAA.h"
+#include "Renderer.h"
 
 
 SMAA::SMAA() {
@@ -52,12 +53,18 @@ void SMAA::createFramebuffers() {
     blendFbo->init(false, width, height);
 }
 
-void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame) {
+void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer) {
+    //First pass
     edgesFbo->bind();
+    glm::vec4 background = renderer->background;
+    glViewport(0, 0, width, height);
+    glClearColor(background.r, background.g, background.b, background.a);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
     edgeDetection->use();
-    glActiveTexture(GL_TEXTURE0);
-    edgeDetection->setInt("screenTexture", 0);
     edgeDetection->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, 0.0f, 0.0f));
+    edgeDetection->setInt("screenTexture", 0);
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -65,25 +72,31 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame) {
     glEnableVertexAttribArray(1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-
-    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    //Second pass
     outFrame->bind();
+    glViewport(0, 0, width, height);
+    glClearColor(background.r, background.g, background.b, background.a);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
     blendingWeightCalculation->use();
-    glActiveTexture(GL_TEXTURE0);
+
     blendingWeightCalculation->setInt("edgesTex", 0);
+    blendingWeightCalculation->setInt("areaTex", 1);
+    blendingWeightCalculation->setInt("searchTex", 2);
+    blendingWeightCalculation->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, 0.0f, 0.0f));
+
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, edgesFbo->getTextureId());
     glActiveTexture(GL_TEXTURE1);
-    blendingWeightCalculation->setInt("areaTex", 1);
     glBindTexture(GL_TEXTURE_2D, areaTextureId);
     glActiveTexture(GL_TEXTURE2);
-    blendingWeightCalculation->setInt("searchTex", 2);
     glBindTexture(GL_TEXTURE_2D, searchTextureId);
-    edgeDetection->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, 0.0f, 0.0f));
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+
+/*
+    glBindVertexArray(renderer->quadVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, renderer->quadVBO);
     glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);
+    glEnableVertexAttribArray(1);*/
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
 

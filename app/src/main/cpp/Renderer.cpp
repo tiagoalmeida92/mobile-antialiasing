@@ -104,11 +104,8 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
 //        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
 //        glBlitFramebuffer(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     } else if(technique == eSMAA){
-        glViewport(0, 0, width, height);
-        glClearColor(background.r, background.g, background.b, background.a);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glDisable(GL_DEPTH_TEST);
-        smaa->execute(fbo, aaResultFbo);
+
+        smaa->execute(fbo, aaResultFbo, this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -483,7 +480,7 @@ void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
     }
     if (material.specular_texname.size() > 0) {
         phongShader->setBool("material.hasSpecularTexture", true);
-        phongShader->setInt("material.specularTexture", 0);
+        phongShader->setInt("material.specularTexture", 1);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, node.specularTextureId);
         phongShader->setBool("material.hasSpecularTexture", false);
