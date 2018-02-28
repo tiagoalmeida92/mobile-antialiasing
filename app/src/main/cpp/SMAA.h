@@ -33,6 +33,11 @@ public:
     int height;
 
     void setViewport(int width, int height);
+
+    void createBuffers();
+
+    GLuint vao;
+    GLuint vbo;
 };
 
 

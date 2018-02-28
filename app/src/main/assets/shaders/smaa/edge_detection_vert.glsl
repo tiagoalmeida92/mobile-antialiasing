@@ -35,7 +35,7 @@ void main() {
     offset0 = offsets[0];
     offset1 = offsets[1];
     offset2 = offsets[2];
-    gl_Position = vec4(aPos.x, aPos.y, 0.0f, 1.0f);
+    gl_Position = vec4(aPos.x, -aPos.y, 0.0f, 1.0f);
 
 
 }

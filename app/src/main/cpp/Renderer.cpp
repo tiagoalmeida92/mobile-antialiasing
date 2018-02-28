@@ -108,9 +108,7 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
         glClearColor(background.r, background.g, background.b, background.a);
         glClear(GL_COLOR_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
-        glBindVertexArray(quadVAO);
         smaa->execute(fbo, aaResultFbo);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -127,7 +125,7 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
         screenShader->setVec2("inverseScreenSize",
                               glm::vec2(1 / (float) width, 1 / (float) height));
         glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     checkGlError("Renderer::renderWithAATechnique");
 }
@@ -407,12 +405,9 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     //plane vertex buffer when using FBOS
     float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
             // positions   // texCoords
-            -1.0f, 1.0f, 0.0f, 1.0f,
+            -1.0f, 3.0f, 0.0f, 2.0f,
             -1.0f, -1.0f, 0.0f, 0.0f,
-            1.0f, -1.0f, 1.0f, 0.0f,
-            -1.0f, 1.0f, 0.0f, 1.0f,
-            1.0f, -1.0f, 1.0f, 0.0f,
-            1.0f, 1.0f, 1.0f, 1.0f
+            3.0f, -1.0f, 2.0f, 0.0f
     };
     glGenVertexArrays(1, &quadVAO);
     glGenBuffers(1, &quadVBO);
