@@ -11,11 +11,11 @@ out vec4 offset0;
 out vec4 offset1;
 out vec4 offset2;
 
-uniform vec4 inverseScreenSize;
+uniform vec4 screenMetrics;
 
 #define SMAA_GLSL_3
 #define SMAA_PRESET_HIGH
-#define SMAA_RT_METRICS inverseScreenSize
+#define SMAA_RT_METRICS screenMetrics
 #define SMAA_INCLUDE_VS 1
 #define SMAA_INCLUDE_PS 0
 
