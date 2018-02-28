@@ -62,7 +62,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     edgeDetection->use();
-    edgeDetection->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, 0.0f, 0.0f));
+    edgeDetection->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, width, height));
     edgeDetection->setInt("screenTexture", 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
@@ -83,7 +83,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     blendingWeightCalculation->setInt("edgesTex", 0);
     blendingWeightCalculation->setInt("areaTex", 1);
     blendingWeightCalculation->setInt("searchTex", 2);
-    blendingWeightCalculation->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, 0.0f, 0.0f));
+    blendingWeightCalculation->setVec4("inverseScreenSize", glm::vec4(1.0f / width, 1.0f / height, width, height));
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, edgesFbo->getTextureId());
