@@ -29,6 +29,5 @@ void main() {
     offsets[0] = offset0;
     offsets[1] = offset1;
     offsets[2] = offset2;
-    //outColor = vec4(texture(edgesTex, TexCoords).rgb, 1.0f);
     outColor = SMAABlendingWeightCalculationPS(TexCoords, pixcoord, offsets, edgesTex, areaTex, searchTex, vec4(0.0, 0.0, 0.0, 0.0));
 }

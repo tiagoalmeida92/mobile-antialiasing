@@ -1,5 +1,5 @@
 #include "SMAA.h"
-#include "Renderer.h"
+
 
 
 SMAA::SMAA() {
@@ -9,6 +9,14 @@ SMAA::SMAA() {
 }
 
 void SMAA::createTextures() {
+
+    std::vector<unsigned char> areaTexBuffer(AREATEX_SIZE);
+    for (unsigned int y = 0; y < AREATEX_HEIGHT; y++) {
+        unsigned int srcY = AREATEX_HEIGHT - 1 - y;
+        //unsigned int srcY = y;
+        memcpy(&areaTexBuffer[y * AREATEX_PITCH], areaTexBytes + srcY * AREATEX_PITCH, AREATEX_PITCH);
+    }
+
     glGenTextures(1, &areaTextureId);
     glBindTexture(GL_TEXTURE_2D, areaTextureId);
     // set the texture wrapping/filtering options (on the currently bound texture object)
@@ -16,7 +24,14 @@ void SMAA::createTextures() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, AREATEX_WIDTH, AREATEX_HEIGHT, 0, GL_RG,
-                 GL_UNSIGNED_BYTE, areaTexBytes);
+                 GL_UNSIGNED_BYTE, &areaTexBuffer[0]);
+
+    std::vector<unsigned char> searchTexBuffer(SEARCHTEX_SIZE);
+    for (unsigned int y = 0; y < SEARCHTEX_HEIGHT; y++) {
+        unsigned int srcY = SEARCHTEX_HEIGHT - 1 - y;
+        //unsigned int srcY = y;
+        memcpy(&searchTexBuffer[y * SEARCHTEX_PITCH], searchTexBytes + srcY * SEARCHTEX_PITCH, SEARCHTEX_PITCH);
+    }
 
     glGenTextures(1, &searchTextureId);
     glBindTexture(GL_TEXTURE_2D, searchTextureId);
@@ -25,7 +40,7 @@ void SMAA::createTextures() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, SEARCHTEX_WIDTH, SEARCHTEX_HEIGHT, 0, GL_RED,
-                 GL_UNSIGNED_BYTE, searchTexBytes);
+                 GL_UNSIGNED_BYTE, &searchTexBuffer[0]);
 
 }
 
@@ -60,7 +75,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     //First pass Edge detection
     edgesFbo->bind();
     glViewport(0, 0, width, height);
-    glClearColor(background.r, background.g, background.b, background.a);
+    glClearColor(0,0,0,0);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     edgeDetection->use();
@@ -78,7 +93,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     //Second pass Blending Weight calculation
     outFrame->bind();
     glViewport(0, 0, width, height);
-    glClearColor(background.r, background.g, background.b, background.a);
+    glClearColor(0,0,0,0);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     blendingWeightCalculation->use();

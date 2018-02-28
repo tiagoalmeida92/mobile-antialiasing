@@ -45,7 +45,7 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
 //        if(mAaTechnique == MSAA) {
 //            setEGLConfigChooser(new MultisampleConfigChooser());
 //        }else{
-            setEGLConfigChooser(8, 8, 8, 0, 16, 0);
+            setEGLConfigChooser(8, 8, 8, 8, 16, 0);
 //        }
 
         setEGLContextClientVersion(3); //OpenGL 3.0+
