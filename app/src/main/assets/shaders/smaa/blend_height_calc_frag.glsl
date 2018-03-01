@@ -15,9 +15,7 @@ uniform sampler2D areaTex;
 uniform sampler2D searchTex;
 uniform vec4 screenMetrics;
 
-#define SMAA_GLSL_3
-#define SMAA_PRESET_HIGH
-#define SMAA_RT_METRICS screenMetrics
+#include "shaders/smaa/shaderDefines.glsl"
 #define SMAA_INCLUDE_VS 0
 #define SMAA_INCLUDE_PS 1
 
