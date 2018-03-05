@@ -1,7 +1,5 @@
 #include "SMAA.h"
 
-
-
 SMAA::SMAA() {
     createTextures();
     createShaders();
@@ -52,6 +50,8 @@ void SMAA::createShaders() {
                                            "shaders/smaa/blend_height_calc_frag.glsl");
     neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
                                        "shaders/smaa/neighborhood_blending_frag.glsl");
+    taa = new Shader("shaders/smaa/taa_vert.glsl",
+                     "shaders/smaa/taa_frag.glsl");
 }
 
 void SMAA::setViewport(int width, int height) {
@@ -66,6 +66,9 @@ void SMAA::createFramebuffers() {
     edgesFbo->init(false, width, height);
     blendFbo = new FrameBuffer();
     blendFbo->init(false, width, height);
+
+    prevFbo = new FrameBuffer();
+    prevFbo->init(false, width, height);
 }
 
 void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer) {
@@ -134,6 +137,32 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
 
 void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer){
 
+    outFrame->bind();
+    glViewport(0, 0, width, height);
+    glClearColor(0,0,0,0);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    taa->use();
+    taa->setInt("colorTex", 0);
+    taa->setInt("colorTexPrev", 1);
+    glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
+    taa->setVec4("screenMetrics", screenMetrics);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
+
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    //Copy to prevFrame
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, inFrame->getId());
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
+    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 }
 
