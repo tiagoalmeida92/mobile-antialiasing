@@ -40,6 +40,8 @@ public:
 
     GLuint vao;
     GLuint vbo;
+
+    void executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer);
 };
 
 

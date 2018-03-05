@@ -120,7 +120,7 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glDisable(GL_DEPTH_TEST);
     neightborhoodBlending->use();
     neightborhoodBlending->setInt("colorTex", 0);
-    neightborhoodBlending->setInt("blendTex", 0);
+    neightborhoodBlending->setInt("blendTex", 1);
     neightborhoodBlending->setVec4("screenMetrics", screenMetrics);
 
     glActiveTexture(GL_TEXTURE0);
@@ -130,6 +130,9 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
 
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
+}
+
+void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer){
 
 
 }

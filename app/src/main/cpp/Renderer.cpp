@@ -65,19 +65,23 @@ void Renderer::render() {
         int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
         int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
         //First technique zoom
-        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
+                          GL_NEAREST);
         renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
         //Second technique zoom
-        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT,
+                          GL_NEAREST);
     }
     glUseProgram(0);
     checkGlError("Renderer::render");
 }
 
 
-void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo, Shader *screenShader) {
+void
+Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
+                                Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -100,9 +104,10 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
 //    }else if(technique == SSAA){
 //        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
 //        glBlitFramebuffer(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    } else if(technique == eSMAA){
-
+    } else if (technique == eSMAA) {
         smaa->execute(fbo, aaResultFbo, this);
+    } else if (technique == SMAA_T) {
+        smaa->executeTemporal(fbo, aaResultFbo, this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -132,7 +137,7 @@ void Renderer::drawScene(bool jitter) {
         modelMatrix = sponzaMatrix;
     } else if (model.compare("hairball") == 0) {
         modelMatrix = hairBallMatrix;
-    } else if(model.compare("cube") == 0){
+    } else if (model.compare("cube") == 0) {
         modelMatrix = cubeMatrix;
     }
 
@@ -145,15 +150,16 @@ void Renderer::drawScene(bool jitter) {
             }
             current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
             //LOGD("Current angle %f", current_animation_angle);
-            camera->setRotationY(glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
+            camera->setRotationY(
+                    glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
         }
         last_frame_ms = nowMs;
     }
-    if(jitter){
+    if (jitter) {
         glm::vec2 jitter = jitters[jitterPos++ % 2];
         phongShader->setVec2("jitter", glm::vec2(jitter.x / width, jitter.y / height));
-    }else{
-        phongShader->setVec2("jitter", glm::vec2(0,0));
+    } else {
+        phongShader->setVec2("jitter", glm::vec2(0, 0));
     }
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
