@@ -8,6 +8,7 @@ uniform mat4 Model;
 uniform mat4 V;
 uniform mat4 P;
 uniform mat4 NormalMatrix;
+uniform vec2 jitter;
 
 out vec3 FragPos;
 out vec3 Normal;
@@ -18,4 +19,6 @@ void main(void){
     Normal = mat3(NormalMatrix) * normal;
     TexCoords = texCoords;
     gl_Position = P * V * Model * vec4(position, 1);
+    gl_Position.x += jitter.x;
+    gl_Position.y += jitter.y;
 }

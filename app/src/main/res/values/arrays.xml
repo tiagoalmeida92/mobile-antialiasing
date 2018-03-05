@@ -6,6 +6,7 @@
         <item>MSAA 4x</item>
         <item>FXAA</item>
         <item>SMAA</item>
+        <item>SMAA-Temporal</item>
     </string-array>
     <string-array name="models_3d">
         <item>cage</item>

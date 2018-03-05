@@ -110,11 +110,6 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D, searchTextureId);
 
-/*
-    glBindVertexArray(renderer->quadVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, renderer->quadVBO);
-    glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);*/
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     //Third pass Neighborhood blending

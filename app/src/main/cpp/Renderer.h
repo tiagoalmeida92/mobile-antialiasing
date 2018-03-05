@@ -78,7 +78,7 @@ private:
 
     void renderWithAATechnique(unsigned int technique, FrameBuffer *, FrameBuffer *, Shader *);
 
-    void drawScene();
+    void drawScene(bool jitter);
 
     const EGLContext mEglContext;
 
@@ -109,6 +109,8 @@ private:
     std::string shader2;
     std::string model;
     SMAA * smaa;
+    int jitterPos;
+    glm::vec2 jitters [2] = {glm::vec2(0.25f, -0.25f), glm::vec2(-0.25f, 0.25f)};
 
     float current_animation_angle;
     uint64_t last_frame_ms;

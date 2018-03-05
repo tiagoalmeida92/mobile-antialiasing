@@ -10,7 +10,7 @@ static const int TEXCOORDS_INDEX = 2;
 static const float ANIMATION_TIME = 15000.0f;
 
 enum AATechniques {
-    NOAA, SSAA, MSAA, FXAA, eSMAA
+    NOAA, SSAA, MSAA, FXAA, eSMAA, SMAA_T
 };
 
 static int const SSAA_FACTOR = 2; // SSAA 4x
@@ -34,11 +34,12 @@ Renderer::Renderer(RendererOptions options)
     this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer();
     frameBuffer2 = new FrameBuffer();
-    aaResultFrameBuffer2 = new FrameBuffer();
     aaResultFrameBuffer = new FrameBuffer();
+    aaResultFrameBuffer2 = new FrameBuffer();
     shader = findShader(aaTechnique);
     shader2 = findShader(aaTechnique2);
     smaa = new SMAA();
+    jitterPos = 0;
 }
 
 Renderer *createRenderer(RendererOptions options) {
@@ -52,11 +53,9 @@ Renderer *createRenderer(RendererOptions options) {
 
 void Renderer::render() {
     renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
-
     glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT,
-                      GL_LINEAR);
+    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
     if (aaTechnique != aaTechnique2) {
         // zoom rectangle
@@ -66,14 +65,12 @@ void Renderer::render() {
         int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
         int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
         //First technique zoom
-        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
-                          GL_NEAREST);
+        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT, GL_NEAREST);
         renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
         //Second technique zoom
-        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT,
-                          GL_NEAREST);
+        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
     glUseProgram(0);
     checkGlError("Renderer::render");
@@ -93,8 +90,8 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(sceneVAO);
     phongShader->use();
-    drawScene();
-    fbo->unbind();
+    drawScene(technique == SMAA_T);
+    //fbo->unbind();
     /* Second pass: apply AA technique */
     aaResultFbo->bind();
     if (technique == MSAA) {
@@ -127,7 +124,7 @@ void Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, F
     checkGlError("Renderer::renderWithAATechnique");
 }
 
-void Renderer::drawScene() {
+void Renderer::drawScene(bool jitter) {
     glm::mat4 modelMatrix = bikeMatrix;
     if (model.compare("cage") == 0) {
         modelMatrix = cageMatrix;
@@ -152,7 +149,12 @@ void Renderer::drawScene() {
         }
         last_frame_ms = nowMs;
     }
-
+    if(jitter){
+        glm::vec2 jitter = jitters[jitterPos++ % 2];
+        phongShader->setVec2("jitter", glm::vec2(jitter.x / width, jitter.y / height));
+    }else{
+        phongShader->setVec2("jitter", glm::vec2(0,0));
+    }
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
     phongShader->setMat4("V", camera->getViewMatrix());
