@@ -16,8 +16,10 @@ public:
     void destroy();
 
     GLuint getTextureId();
+    GLuint getDepthTextureId();
 
     GLuint texture;
+    GLuint depthTexture;
 
     void init(bool msaa, int width, int height);
 
