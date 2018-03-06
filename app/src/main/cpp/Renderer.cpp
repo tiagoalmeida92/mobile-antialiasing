@@ -121,9 +121,13 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
             screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
         }
         screenShader->setInt("screenTexture", 0);
+//        screenShader->setInt("depthTexture", 1);
         screenShader->setVec2("inverseScreenSize",
                               glm::vec2(1 / (float) width, 1 / (float) height));
+        glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
+//        glActiveTexture(GL_TEXTURE1);
+//        glBindTexture(GL_TEXTURE_2D, fbo->getDepthTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     checkGlError("Renderer::renderWithAATechnique");
