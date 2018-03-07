@@ -10,6 +10,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
 
 public class ChooserActivity extends AppCompatActivity {
@@ -54,6 +55,16 @@ public class ChooserActivity extends AppCompatActivity {
 
         checkBoxAnimateScene = findViewById(R.id.checkBox);
         checkboxCompareTechniques = findViewById(R.id.checkBox2);
+        checkboxCompareTechniques.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
+                if(b){
+                    spinnerAaTechnique2.setVisibility(View.VISIBLE);
+                }else{
+                    spinnerAaTechnique2.setVisibility(View.INVISIBLE);
+                }
+            }
+        });
 
 
     }
