@@ -12,13 +12,6 @@ uniform sampler2D depthTexture;
 uniform mat4 g_previousViewProjectionMatrix;
 uniform mat4 g_ViewProjectionInverseMatrix;
 
-float linearDepth(float depthSample)
-{
-    depthSample = 2.0 * depthSample - 1.0;
-    float zLinear = 2.0 * zNear * zFar / (zFar + zNear - depthSample * (zFar - zNear));
-    return zLinear;
-}
-
 
 void main()
 {
@@ -40,17 +33,17 @@ void main()
     previousPos /= previousPos.w;
     // Use this frame's position and last frame's to compute the pixel
     // velocity.
-    vec2 velocity = ((currentPos - previousPos)/10.f).xy;
-    int iterations = 2;
+    vec2 velocity = ((currentPos - previousPos)).xy / 5.0;
     FragColor = texture(screenTexture, TexCoords);
-    vec2 texCoord = TexCoords;
-    for(int i = 1; i < iterations; ++i, texCoord += velocity)
-    {
-        FragColor += texture(screenTexture, texCoord);
+    //FragColor = vec4(velocity, 0.0, 1.0f);
 
-
-    }
-    FragColor /= float(iterations);
+//    int iterations = 10;
+//    vec2 texCoord = TexCoords;
+//    for(int i = 1; i < iterations; ++i, texCoord += velocity)
+//    {
+//        FragColor += texture(screenTexture, texCoord);
+//    }
+//    FragColor /= float(iterations);
 
     //FragColor = texture(screenTexture, TexCoords);
 
