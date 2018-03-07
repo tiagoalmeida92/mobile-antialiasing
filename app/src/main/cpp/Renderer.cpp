@@ -7,7 +7,7 @@ static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
 
-static const float ANIMATION_TIME = 1000.0f;
+static const float ANIMATION_TIME = 15000.0f;
 
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA, eSMAA, SMAA_T
@@ -40,6 +40,18 @@ Renderer::Renderer(RendererOptions options)
     shader2 = findShader(aaTechnique2);
     smaa = new SMAA();
     jitterPos = 0;
+
+    if (model.compare("cage") == 0) {
+        modelMatrix = cageMatrix;
+    } else if (model.compare("sponza") == 0) {
+        modelMatrix = sponzaMatrix;
+    } else if (model.compare("hairball") == 0) {
+        modelMatrix = hairBallMatrix;
+    } else if (model.compare("cube") == 0) {
+        modelMatrix = cubeMatrix;
+    }else{
+        modelMatrix = bikeMatrix;
+    }
 }
 
 Renderer *createRenderer(RendererOptions options) {
@@ -51,7 +63,10 @@ Renderer *createRenderer(RendererOptions options) {
     return renderer;
 }
 
-void Renderer::render() {
+void Renderer::render()  {
+//    if(++frame % 5 != 0){
+//        return;
+//    }
     renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -80,8 +95,7 @@ void Renderer::render() {
 
 
 void
-Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
-                                Shader *screenShader) {
+Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo, Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -121,29 +135,23 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
             screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
         }
         screenShader->setInt("screenTexture", 0);
-//        screenShader->setInt("depthTexture", 1);
-        screenShader->setVec2("inverseScreenSize",
-                              glm::vec2(1 / (float) width, 1 / (float) height));
+        screenShader->setInt("depthTexture", 1);
+        screenShader->setMat4("g_previousViewProjectionMatrix", lastMVP); //TODO might not work with compare AA
+        glm::mat4 inverseTranposeMVP = transpose(inverse(camera->getProjectionMatrix() * camera->getViewMatrix()));
+        screenShader->setMat4("g_ViewProjectionInverseMatrix", inverseTranposeMVP); //TODO might not work with compare AA
+        screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
+        glBindTexture(GL_TEXTURE_2D, fbo->getDepthTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     checkGlError("Renderer::renderWithAATechnique");
 }
 
 void Renderer::drawScene(bool jitter) {
-    glm::mat4 modelMatrix = bikeMatrix;
-    if (model.compare("cage") == 0) {
-        modelMatrix = cageMatrix;
-    } else if (model.compare("sponza") == 0) {
-        modelMatrix = sponzaMatrix;
-    } else if (model.compare("hairball") == 0) {
-        modelMatrix = hairBallMatrix;
-    } else if (model.compare("cube") == 0) {
-        modelMatrix = cubeMatrix;
-    }
+
+    lastMVP = camera->getProjectionMatrix() * camera->getViewMatrix();
 
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();
@@ -167,7 +175,7 @@ void Renderer::drawScene(bool jitter) {
     }
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
-    phongShader->setMat4("prevMVP", prevMVP);
+    phongShader->setMat4("prevMVP", lastMVP);
     glm::mat4 viewMatrix = camera->getViewMatrix();
     glm::mat4 projectionMatrix = camera->getProjectionMatrix();
     phongShader->setMat4("V", viewMatrix);
@@ -204,7 +212,7 @@ void Renderer::drawScene(bool jitter) {
     glDisableVertexAttribArray(NORMAL_INDEX);
     glDisableVertexAttribArray(TEXCOORDS_INDEX);
 
-    prevMVP = projectionMatrix * viewMatrix * modelMatrix;
+
 }
 
 bool Renderer::init() {

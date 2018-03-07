@@ -14,8 +14,8 @@ uniform mat4 prevMVP;
 out vec3 FragPos;
 out vec3 Normal;
 out vec2 TexCoords;
-out vec4 CurrPosition;
-out vec4 PrevPosition;
+//out vec4 CurrPosition;
+//out vec4 PrevPosition;
 
 void main(void){
     FragPos = vec3(Model * vec4(position, 1));
@@ -24,7 +24,5 @@ void main(void){
     gl_Position = P * V * Model * vec4(position, 1);
     gl_Position.x += jitter.x;
     gl_Position.y += jitter.y;
-    CurrPosition = gl_Position;
-    PrevPosition = prevMVP * vec4(position, 1);
 
 }

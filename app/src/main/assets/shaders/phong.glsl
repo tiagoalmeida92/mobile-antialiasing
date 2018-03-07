@@ -71,9 +71,9 @@ void main()
     FragColor = vec4(result, 1.0);
 
     //velocity buffer
-    vec2 Velocity = (CurrPosition.xy / CurrPosition.w) - (PrevPosition.xy / PrevPosition.w);
+    //vec2 Velocity = (CurrPosition.xy / CurrPosition.w) - (PrevPosition.xy / PrevPosition.w);
     //Velocity *= 0.5;
     //Velocity.y *= -1.0;
 
-    FragColor = vec4(Velocity, 0.0f, 1.0f);
+    //FragColor = vec4(Velocity, 0.0f, 1.0f);
 }
