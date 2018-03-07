@@ -41,10 +41,13 @@ public:
     GLuint vao;
     GLuint vbo;
 
-    void executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer);
+    void executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint renderer, glm::mat4 x4,
+                             glm::mat4 tmat4x4, Renderer *pRenderer);
 
     Shader *taa;
     FrameBuffer* prevFbo;
+    FrameBuffer* velocityFbo;
+    Shader *velocityShader;
 };
 
 

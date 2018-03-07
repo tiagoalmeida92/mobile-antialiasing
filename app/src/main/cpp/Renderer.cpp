@@ -115,13 +115,11 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     if (technique == MSAA) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
         glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-//    }else if(technique == SSAA){
-//        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
-//        glBlitFramebuffer(0, 0, width * SSAA_FACTOR, height * SSAA_FACTOR, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     } else if (technique == eSMAA) {
         smaa->execute(fbo, aaResultFbo, this);
     } else if (technique == SMAA_T) {
-        smaa->executeTemporal(fbo, aaResultFbo, this);
+        glm::mat4 inverseTranposeMVP = transpose(inverse(camera->getProjectionMatrix() * camera->getViewMatrix()));
+        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, lastVP, this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -129,21 +127,15 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         glDisable(GL_DEPTH_TEST);
 
         glBindVertexArray(quadVAO);
+
         screenShader->use();
-        glActiveTexture(GL_TEXTURE0);
         if (technique == SSAA) {
             screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
         }
         screenShader->setInt("screenTexture", 0);
-        screenShader->setInt("depthTexture", 1);
-        screenShader->setMat4("g_previousViewProjectionMatrix", lastMVP); //TODO might not work with compare AA
-        glm::mat4 inverseTranposeMVP = transpose(inverse(camera->getProjectionMatrix() * camera->getViewMatrix()));
-        screenShader->setMat4("g_ViewProjectionInverseMatrix", inverseTranposeMVP); //TODO might not work with compare AA
         screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, fbo->getDepthTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     checkGlError("Renderer::renderWithAATechnique");
@@ -151,7 +143,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
 
 void Renderer::drawScene(bool jitter) {
 
-    lastMVP = camera->getProjectionMatrix() * camera->getViewMatrix();
+    lastVP = camera->getProjectionMatrix() * camera->getViewMatrix();
 
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();
@@ -175,7 +167,6 @@ void Renderer::drawScene(bool jitter) {
     }
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
-    phongShader->setMat4("prevMVP", lastMVP);
     glm::mat4 viewMatrix = camera->getViewMatrix();
     glm::mat4 projectionMatrix = camera->getProjectionMatrix();
     phongShader->setMat4("V", viewMatrix);

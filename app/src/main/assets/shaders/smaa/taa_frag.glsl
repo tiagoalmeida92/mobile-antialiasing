@@ -9,14 +9,16 @@ out vec4 outColor;
 
 uniform sampler2D colorTex;
 uniform sampler2D colorTexPrev;
+uniform sampler2D velocityTex;
 uniform vec4 screenMetrics;
 
 #include "shaders/smaa/shaderDefines.glsl"
 #define SMAA_INCLUDE_VS 0
 #define SMAA_INCLUDE_PS 1
+#define SMAA_REPROJECTION 1
 
 #include "shaders/smaa/smaa.glsl"
 
 void main(){
-    outColor = SMAAResolvePS(TexCoords, colorTex, colorTexPrev);
+    outColor = SMAAResolvePS(TexCoords, colorTex, colorTexPrev, velocityTex);
 }

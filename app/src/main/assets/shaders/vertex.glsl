@@ -9,13 +9,10 @@ uniform mat4 V;
 uniform mat4 P;
 uniform mat4 NormalMatrix;
 uniform vec2 jitter;
-uniform mat4 prevMVP;
 
 out vec3 FragPos;
 out vec3 Normal;
 out vec2 TexCoords;
-//out vec4 CurrPosition;
-//out vec4 PrevPosition;
 
 void main(void){
     FragPos = vec3(Model * vec4(position, 1));
