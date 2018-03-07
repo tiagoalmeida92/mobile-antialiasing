@@ -1,10 +1,13 @@
 #version 300 es
 
 out vec4 FragColor;
+//out vec2 Velocity;
 
 in vec3 Normal;
 in vec3 FragPos;
 in vec2 TexCoords;
+in vec4 CurrPosition;
+in vec4 PrevPosition;
 
 uniform vec3 viewPos;
 
@@ -66,4 +69,11 @@ void main()
 
     vec3 result = ambient + diffuse + specular;
     FragColor = vec4(result, 1.0);
+
+    //velocity buffer
+    vec2 Velocity = (CurrPosition.xy / CurrPosition.w) - (PrevPosition.xy / PrevPosition.w);
+    //Velocity *= 0.5;
+    //Velocity.y *= -1.0;
+
+    FragColor = vec4(Velocity, 0.0f, 1.0f);
 }

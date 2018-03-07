@@ -61,6 +61,11 @@ void FrameBuffer::init(bool msaa, int width, int height) {
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D_MULTISAMPLE, depthTexture, 0);
     }
 
+    glGenTextures(1, &velocityBuffer);
+    glBindTexture(GL_TEXTURE_2D, velocityBuffer);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, width, height, 0, GL_RG, GL_UNSIGNED_BYTE, NULL);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, velocityBuffer, 0);
+
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         LOGE("ERROR::FRAMEBUFFER:: Framebuffer is not complete!");
 
@@ -107,5 +112,9 @@ GLuint FrameBuffer::getDepthTextureId() {
 
 GLuint FrameBuffer::getId() {
     return fbo;
+}
+
+GLuint FrameBuffer::getVelocityTextureId() {
+    return velocityBuffer;
 }
 

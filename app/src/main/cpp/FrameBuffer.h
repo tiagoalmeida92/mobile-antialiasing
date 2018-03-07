@@ -26,6 +26,10 @@ public:
     FrameBuffer();
 
     GLuint getId();
+
+    GLuint velocityBuffer;
+
+    GLuint getVelocityTextureId();
 };
 
 

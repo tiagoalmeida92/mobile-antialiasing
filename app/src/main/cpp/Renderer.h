@@ -154,6 +154,7 @@ private:
             glm::scale(glm::vec3(0.1f));
 
 
+    glm::mat4 prevMVP;
 };
 
 extern Renderer *createRenderer(RendererOptions);

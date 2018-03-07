@@ -7,7 +7,7 @@ static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
 
-static const float ANIMATION_TIME = 15000.0f;
+static const float ANIMATION_TIME = 1000.0f;
 
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA, eSMAA, SMAA_T
@@ -126,8 +126,8 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
                               glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
-//        glActiveTexture(GL_TEXTURE1);
-//        glBindTexture(GL_TEXTURE_2D, fbo->getDepthTextureId());
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     checkGlError("Renderer::renderWithAATechnique");
@@ -167,8 +167,11 @@ void Renderer::drawScene(bool jitter) {
     }
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
-    phongShader->setMat4("V", camera->getViewMatrix());
-    phongShader->setMat4("P", camera->getProjectionMatrix());
+    phongShader->setMat4("prevMVP", prevMVP);
+    glm::mat4 viewMatrix = camera->getViewMatrix();
+    glm::mat4 projectionMatrix = camera->getProjectionMatrix();
+    phongShader->setMat4("V", viewMatrix);
+    phongShader->setMat4("P", projectionMatrix);
     phongShader->setVec3("viewPos", camera->getPosition());
 
     phongShader->setVec3("light.position", lightPos);
@@ -200,6 +203,8 @@ void Renderer::drawScene(bool jitter) {
     glDisableVertexAttribArray(VERTEX_INDEX);
     glDisableVertexAttribArray(NORMAL_INDEX);
     glDisableVertexAttribArray(TEXCOORDS_INDEX);
+
+    prevMVP = projectionMatrix * viewMatrix * modelMatrix;
 }
 
 bool Renderer::init() {
@@ -440,8 +445,7 @@ void Renderer::addTexture(std::string textureName, GLuint *textureId) {
 
     std::string originalName = textureName;
 
-    bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName,
-                                                                   textureName);
+    bool isFilePresent = gHelperObject->ExtractAssetReturnFilename(textureName, textureName);
     if (!isFilePresent) {
         LOGD("Texture file not found %s", textureName.c_str());
         return;
