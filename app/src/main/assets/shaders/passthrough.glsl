@@ -7,6 +7,6 @@ uniform sampler2D screenTexture;
 
 void main()
 {
-    //FragColor = texture(screenTexture, TexCoords);
-    FragColor = vec4(texture(screenTexture, TexCoords).rg, 0.0, 1.0);
+    FragColor = texture(screenTexture, TexCoords);
+    //FragColor = vec4(texture(screenTexture, TexCoords).rg, 0.0, 1.0);
 }

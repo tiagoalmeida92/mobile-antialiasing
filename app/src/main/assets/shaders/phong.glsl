@@ -104,5 +104,6 @@ void main()
         vQX *= fWeight;
 
         VelocityVector = vec4(writeBiasScale(vQX), 0.5, 1.0);
+        //FragColor = VelocityVector;
     }
 }

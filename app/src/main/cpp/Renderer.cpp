@@ -126,7 +126,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         screenShader->setVec2("inverseScreenSize",
                               glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
+        glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
 //        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, previousMVPMatrix, this);
     } else {
@@ -182,8 +182,6 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     phongShader->setBool("calculateVelocity", generateVelocityVectors);
     if (generateVelocityVectors) {
         phongShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
-        GLenum targets[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
-        glDrawBuffers(2, targets);
     }
     phongShader->setVec3("viewPos", camera->getPosition());
     phongShader->setVec3("light.position", lightPos);
