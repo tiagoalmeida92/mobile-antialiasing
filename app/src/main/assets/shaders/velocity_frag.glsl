@@ -11,7 +11,7 @@ uniform mat4 g_previousViewProjectionMatrix;
 void main()
 {
     // Get the depth buffer value at this pixel.
-    float zOverW = (texture(depthTexture, TexCoords).z);
+    float zOverW = (texture(depthTexture, TexCoords).x);
     // H is the viewport position at this pixel in the range -1 to 1.
     vec4 H = vec4(TexCoords.x * 2.0 - 1.0, (1.0 - TexCoords.y) * 2.0 - 1.0, zOverW, 1);
     // Transform by the view-projection inverse.

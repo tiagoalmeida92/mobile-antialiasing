@@ -147,7 +147,7 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint d
                            glm::mat4 previousViewProjectionMatrix, Renderer *renderer) {
 
     //Calculate per pixel velocity vectors
-    velocityFbo->bind();
+    outFrame->bind();
     glViewport(0, 0, width, height);
     glClearColor(0, 0, 0, 0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -165,35 +165,35 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint d
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     //Resolve temporal AA
-    outFrame->bind();
-    glViewport(0, 0, width, height);
-    glClearColor(0,0,0,0);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
-    taa->use();
-    taa->setInt("colorTex", 0);
-    taa->setInt("colorTexPrev", 1);
-    taa->setInt("velocityTex", 2);
-    glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
-    taa->setVec4("screenMetrics", screenMetrics);
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
-    glActiveTexture(GL_TEXTURE2);
-    glBindTexture(GL_TEXTURE_2D, velocityFbo->getTextureId());
-
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-
-    //Copy to prevFrame
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, inFrame->getId());
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
-    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+//    outFrame->bind();
+//    glViewport(0, 0, width, height);
+//    glClearColor(0,0,0,0);
+//    glClear(GL_COLOR_BUFFER_BIT);
+//    glDisable(GL_DEPTH_TEST);
+//    taa->use();
+//    taa->setInt("colorTex", 0);
+//    taa->setInt("colorTexPrev", 1);
+//    taa->setInt("velocityTex", 2);
+//    glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
+//    taa->setVec4("screenMetrics", screenMetrics);
+//
+//    glActiveTexture(GL_TEXTURE0);
+//    glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
+//    glActiveTexture(GL_TEXTURE1);
+//    glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
+//    glActiveTexture(GL_TEXTURE2);
+//    glBindTexture(GL_TEXTURE_2D, velocityFbo->getTextureId());
+//
+//    glBindVertexArray(vao);
+//    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+//    glEnableVertexAttribArray(0);
+//    glEnableVertexAttribArray(1);
+//    glDrawArrays(GL_TRIANGLES, 0, 3);
+//
+//    //Copy to prevFrame
+//    glBindFramebuffer(GL_READ_FRAMEBUFFER, inFrame->getId());
+//    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
+//    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 }
 
