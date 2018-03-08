@@ -126,7 +126,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         screenShader->setVec2("inverseScreenSize",
                               glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
+        glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
 //        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, previousMVPMatrix, this);
     } else {
