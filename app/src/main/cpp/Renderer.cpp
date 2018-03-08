@@ -118,8 +118,36 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     } else if (technique == eSMAA) {
         smaa->execute(fbo, aaResultFbo, this);
     } else if (technique == SMAA_T) {
-        glm::mat4 inverseTranposeMVP = transpose(inverse(camera->getProjectionMatrix() * camera->getViewMatrix()));
-        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, lastVP, this);
+        aaResultFbo->bind();
+        glViewport(0, 0, width, height);
+        glClearColor(0, 0, 0, 0);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
+        Shader *velocityShader = smaa->velocityShader;
+        velocityShader->use();
+        velocityShader->setInt("depthTexture", 0);
+        velocityShader->setMat4("u_mPreviousMVP", lastVP);
+        velocityShader->setMat4("u_mCurrentMVP", (camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix));
+//        glActiveTexture(GL_TEXTURE0);
+//        glBindTexture(GL_TEXTURE_2D, depthTexture);
+
+        glBindVertexArray(sceneVAO);
+        glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+        glEnableVertexAttribArray(VERTEX_INDEX);
+        glEnableVertexAttribArray(NORMAL_INDEX);
+        glEnableVertexAttribArray(TEXCOORDS_INDEX);
+        for (int i = 0; i < sceneNodes.size(); ++i) {
+            SceneNode &object = sceneNodes[i];
+            glDrawRangeElements(GL_TRIANGLES, object.startPosition, object.endPosition,
+                                (object.endPosition - object.startPosition), GL_UNSIGNED_INT,
+                                (void *) (object.startPosition * sizeof(GLuint)));
+        }
+        
+        
+        
+        glm::mat4 inverseTranposeMVP = (camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix);
+//        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, lastVP, this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -141,7 +169,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
 
 void Renderer::drawScene(bool jitter) {
 
-    lastVP = camera->getProjectionMatrix() * camera->getViewMatrix();
+    lastVP = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
 
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();

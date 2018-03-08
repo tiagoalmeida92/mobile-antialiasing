@@ -65,6 +65,8 @@ public:
     glm::vec4 background;
     GLuint quadVAO;
     GLuint quadVBO;
+    GLuint sceneVAO;
+    GLuint sceneVBO;
 private:
     std::string findShader(unsigned int technique);
 
@@ -119,8 +121,7 @@ private:
     std::vector<SceneNode> sceneNodes;
     std::vector<GLuint> indices;
 
-    GLuint sceneVAO;
-    GLuint sceneVBO;
+
     GLuint ibo;
 
     GLuint testTextureId;

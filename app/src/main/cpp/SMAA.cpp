@@ -52,7 +52,7 @@ void SMAA::createShaders() {
                                            "shaders/smaa/blend_height_calc_frag.glsl");
     neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
                                        "shaders/smaa/neighborhood_blending_frag.glsl");
-    velocityShader = new Shader("shaders/smaa/taa_vert.glsl",
+    velocityShader = new Shader("shaders/velocity_vertex.glsl",
                                 "shaders/velocity_frag.glsl");
     taa = new Shader("shaders/smaa/taa_vert.glsl",
                      "shaders/smaa/taa_frag.glsl");
@@ -74,8 +74,7 @@ void SMAA::createFramebuffers() {
     prevFbo = new FrameBuffer();
     prevFbo->init(false, width, height);
 
-    velocityFbo = new FrameBuffer();
-    velocityFbo->init(false, width, height);
+
 }
 
 void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer) {
@@ -156,44 +155,46 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint d
     velocityShader->setInt("depthTexture", 0);
     velocityShader->setMat4("g_ViewProjectionInverseMatrix", inverseViewProjectionMatrix);
     velocityShader->setMat4("g_previousViewProjectionMatrix", previousViewProjectionMatrix);
+    velocityShader->setMat4("u_mPreviousMVP", previousViewProjectionMatrix);
+    velocityShader->setMat4("u_mCurrentMVP", inverseViewProjectionMatrix);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, depthTexture);
+    glBindVertexArray(renderer->sceneVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, renderer->sceneVBO);
+    glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    //Resolve temporal AA
+  /*  outFrame->bind();
+    glViewport(0, 0, width, height);
+    glClearColor(0,0,0,0);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    taa->use();
+    taa->setInt("colorTex", 0);
+    taa->setInt("colorTexPrev", 1);
+    taa->setInt("velocityTex", 2);
+    glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
+    taa->setVec4("screenMetrics", screenMetrics);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D, velocityFbo->getTextureId());
+
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    //Resolve temporal AA
-//    outFrame->bind();
-//    glViewport(0, 0, width, height);
-//    glClearColor(0,0,0,0);
-//    glClear(GL_COLOR_BUFFER_BIT);
-//    glDisable(GL_DEPTH_TEST);
-//    taa->use();
-//    taa->setInt("colorTex", 0);
-//    taa->setInt("colorTexPrev", 1);
-//    taa->setInt("velocityTex", 2);
-//    glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
-//    taa->setVec4("screenMetrics", screenMetrics);
-//
-//    glActiveTexture(GL_TEXTURE0);
-//    glBindTexture(GL_TEXTURE_2D, inFrame->getTextureId());
-//    glActiveTexture(GL_TEXTURE1);
-//    glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
-//    glActiveTexture(GL_TEXTURE2);
-//    glBindTexture(GL_TEXTURE_2D, velocityFbo->getTextureId());
-//
-//    glBindVertexArray(vao);
-//    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-//    glEnableVertexAttribArray(0);
-//    glEnableVertexAttribArray(1);
-//    glDrawArrays(GL_TRIANGLES, 0, 3);
-//
-//    //Copy to prevFrame
-//    glBindFramebuffer(GL_READ_FRAMEBUFFER, inFrame->getId());
-//    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
-//    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    //Copy to prevFrame
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, inFrame->getId());
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
+    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);*/
 
 }
 

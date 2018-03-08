@@ -5,7 +5,7 @@ FrameBuffer::FrameBuffer() {
 
 void FrameBuffer::init(bool msaa, int width, int height) {
 
-    LOGD("Framebuffer resolution %d x %d", width, height);
+//    LOGD("Framebuffer resolution %d x %d", width, height);
 
     glGenFramebuffers(1, &fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
