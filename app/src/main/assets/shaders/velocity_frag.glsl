@@ -4,10 +4,10 @@
 in vec4 v_vCurrentPosition;
 in vec4 v_vPreviousPosition;
 
+// OUTPUT
 out vec4 Velocity;
 
-
-uniform sampler2D depthTexture;
+// UNIFORMS
 uniform mat4 g_ViewProjectionInverseMatrix;
 uniform mat4 g_previousViewProjectionMatrix;
 
@@ -47,29 +47,4 @@ void main()
 
     Velocity = vec4(writeBiasScale(vQX), 0.5, 1.0);  // <- 0.5 to keep gray at 0
 
-/*    // Get the depth buffer value at this pixel.
-    float zOverW = (texture(depthTexture, TexCoords).x);
-    // H is the viewport position at this pixel in the range -1 to 1.
-    float x = TexCoords.x * 2.0 - 1.0;
-    #if SMAA_FLIP_Y
-    float y = (1.0 - TexCoords.y) * 2.0 - 1.0;
-    #else
-    float y = TexCoords.y * 2.0 - 1.0;
-    #endif
-    vec4 H = vec4(x, y, zOverW, 1);
-    // Transform by the view-projection inverse.
-    vec4 D = H * g_ViewProjectionInverseMatrix;
-    // Divide by w to get the world position.
-    vec4 worldPos = D / D.w;
-
-    // Current viewport position
-    vec4 currentPos = H;
-    // Use the world position, and transform by the previous view-
-    // projection matrix.
-    vec4 previousPos = worldPos * g_previousViewProjectionMatrix;
-    // Convert to nonhomogeneous points [-1,1] by dividing by w.
-    previousPos /= previousPos.w;
-    // Use this frame's position and last frame's to compute the pixel
-    // velocity.
-    Velocity = vec4(((currentPos - previousPos)).xy / 50.0, 0.0f, 0.0f);*/
 }

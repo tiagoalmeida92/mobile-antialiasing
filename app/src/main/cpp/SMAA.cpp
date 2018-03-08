@@ -67,12 +67,12 @@ void SMAA::setViewport(int width, int height) {
 
 void SMAA::createFramebuffers() {
     edgesFbo = new FrameBuffer();
-    edgesFbo->init(false, width, height);
+    edgesFbo->init(width, height);
     blendFbo = new FrameBuffer();
-    blendFbo->init(false, width, height);
+    blendFbo->init(width, height);
 
     prevFbo = new FrameBuffer();
-    prevFbo->init(false, width, height);
+    prevFbo->init(width, height);
 
 
 }

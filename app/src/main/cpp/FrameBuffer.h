@@ -4,32 +4,23 @@
 #include "utils/opengl.h"
 
 class FrameBuffer {
-
-    GLuint fbo;
-
 public:
 
-    void bind();
-
-    void unbind();
-
-    void destroy();
-
-    GLuint getTextureId();
-    GLuint getDepthTextureId();
-
-    GLuint texture;
-    GLuint depthTexture;
-
-    void init(bool msaa, int width, int height);
-
-    FrameBuffer();
-
+    FrameBuffer(bool msaa = false, bool generateVelocity = false);
+    void init(int width, int height);
     GLuint getId();
+    GLuint getVelocityTextureId();
+    void bind();
+    void unbind();
+    void destroy();
+    GLuint getTextureId();
 
+    GLuint fbo;
+    GLuint texture;
     GLuint velocityBuffer;
 
-    GLuint getVelocityTextureId();
+    bool msaa;
+    bool generateVelocity;
 };
 
 

@@ -32,8 +32,8 @@ Renderer::Renderer(RendererOptions options)
     this->aaTechnique2 = options.aaTechnique2;
     this->model = options.model;
     this->movingCamera = options.movingCamera;
-    frameBuffer = new FrameBuffer();
-    frameBuffer2 = new FrameBuffer();
+    frameBuffer = new FrameBuffer(aaTechnique == MSAA);
+    frameBuffer2 = new FrameBuffer(aaTechnique == MSAA);
     aaResultFrameBuffer = new FrameBuffer();
     aaResultFrameBuffer2 = new FrameBuffer();
     shader = findShader(aaTechnique);
@@ -126,7 +126,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         Shader *velocityShader = smaa->velocityShader;
         velocityShader->use();
         velocityShader->setInt("depthTexture", 0);
-        velocityShader->setMat4("u_mPreviousMVP", lastVP);
+        velocityShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
         velocityShader->setMat4("u_mCurrentMVP", (camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix));
 //        glActiveTexture(GL_TEXTURE0);
 //        glBindTexture(GL_TEXTURE_2D, depthTexture);
@@ -147,7 +147,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         
         
         glm::mat4 inverseTranposeMVP = (camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix);
-//        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, lastVP, this);
+//        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, previousMVPMatrix, this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -169,7 +169,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
 
 void Renderer::drawScene(bool jitter) {
 
-    lastVP = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
+    previousMVPMatrix = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
 
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();
@@ -282,20 +282,20 @@ void Renderer::resize(int w, int h) {
     width = w;
     height = h;
     if (aaTechnique == SSAA) {
-        frameBuffer->init(false, w * SSAA_FACTOR, h * SSAA_FACTOR);
+        frameBuffer->init(w * SSAA_FACTOR, h * SSAA_FACTOR);
     } else {
-        frameBuffer->init(aaTechnique == MSAA, w, h);
+        frameBuffer->init(w, h);
     }
     if (aaTechnique != aaTechnique2) {
         if (aaTechnique2 == SSAA) {
-            frameBuffer2->init(false, w * SSAA_FACTOR, h * SSAA_FACTOR);
+            frameBuffer2->init(w * SSAA_FACTOR, h * SSAA_FACTOR);
         } else {
-            frameBuffer2->init(aaTechnique2 == MSAA, w, h);
+            frameBuffer2->init(w, h);
         }
 
     }
-    aaResultFrameBuffer->init(false, w, h);
-    aaResultFrameBuffer2->init(false, w, h);
+    aaResultFrameBuffer->init(w, h);
+    aaResultFrameBuffer2->init(w, h);
     smaa->setViewport(w, h);
     camera->setAspectRatio(((float) w / h));
     LOGD("Resize %d x %d", w, h);

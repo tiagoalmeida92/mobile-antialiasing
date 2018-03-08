@@ -155,7 +155,7 @@ private:
             glm::scale(glm::vec3(0.1f));
 
 
-    glm::mat4 lastVP;
+    glm::mat4 previousMVPMatrix;
 
     unsigned frame;
     glm::mat4 modelMatrix;
