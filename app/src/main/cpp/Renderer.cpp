@@ -125,9 +125,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         glClearColor(background.r, background.g, background.b, background.a);
         glClear(GL_COLOR_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
-
         glBindVertexArray(quadVAO);
-
         screenShader->use();
         if (technique == SSAA) {
             screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);

@@ -52,7 +52,7 @@ void SMAA::createShaders() {
                                            "shaders/smaa/blend_height_calc_frag.glsl");
     neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
                                        "shaders/smaa/neighborhood_blending_frag.glsl");
-    velocityShader = new Shader("shaders/screen_vertex.glsl",
+    velocityShader = new Shader("shaders/smaa/taa_vert.glsl",
                                 "shaders/velocity_frag.glsl");
     taa = new Shader("shaders/smaa/taa_vert.glsl",
                      "shaders/smaa/taa_frag.glsl");
@@ -158,13 +158,13 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint d
     velocityShader->setMat4("g_previousViewProjectionMatrix", previousViewProjectionMatrix);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, depthTexture);
-    glBindVertexArray(renderer->quadVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, renderer->quadVBO);
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-
+    //Resolve temporal AA
     outFrame->bind();
     glViewport(0, 0, width, height);
     glClearColor(0,0,0,0);

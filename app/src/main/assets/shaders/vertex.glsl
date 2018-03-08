@@ -19,7 +19,7 @@ void main(void){
     Normal = mat3(NormalMatrix) * normal;
     TexCoords = texCoords;
     gl_Position = P * V * Model * vec4(position, 1);
-    gl_Position.x += jitter.x;
-    gl_Position.y += jitter.y;
+//    gl_Position.x += jitter.x;
+//    gl_Position.y += jitter.y;
 
 }
