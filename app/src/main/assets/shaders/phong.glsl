@@ -1,12 +1,22 @@
 #version 300 es
 
-out vec4 FragColor;
+// Constants
+#define EPSILON 0.001
+const vec2 VHALF =  vec2(0.5, 0.5);
+const vec2 VONE  =  vec2(1.0, 1.0);
+const vec2 VTWO  =  vec2(2.0, 2.0);
+const float u_fK = 4.0;
 
-in vec3 Normal;
-in vec3 FragPos;
-in vec2 TexCoords;
+// Bias/scale helper functions
+vec2 readBiasScale(vec2 v)
+{
+    return v * VTWO - VONE;
+}
 
-uniform vec3 viewPos;
+vec2 writeBiasScale(vec2 v)
+{
+    return (v + VONE) * VHALF;
+}
 
 struct Material {
     vec3 ambient;
@@ -19,8 +29,6 @@ struct Material {
     float shininess;
 };
 
-uniform Material material;
-
 struct Light {
     vec3 position;
     vec3 ambient;
@@ -28,7 +36,23 @@ struct Light {
     vec3 specular;
 };
 
+//INPUTS
+in vec3 Normal;
+in vec3 FragPos;
+in vec2 TexCoords;
+in vec4 v_vCurrentPosition;
+in vec4 v_vPreviousPosition;
+
+//OUTPUTS
+out vec4 FragColor;
+out vec2 VelocityVector;
+
+
+//UNIFORMS
+uniform vec3 viewPos;
+uniform Material material;
 uniform Light light;
+uniform bool calculateVelocity;
 
 void main()
 {
@@ -66,4 +90,20 @@ void main()
 
     vec3 result = ambient + diffuse + specular;
     FragColor = vec4(result, 1.0);
+
+
+    //Velocity vector calculation
+    if(calculateVelocity){
+        vec2 vQX = ((v_vCurrentPosition.xy / v_vCurrentPosition.w)
+                  - (v_vPreviousPosition.xy/ v_vPreviousPosition.w));
+        float fLenQX = length(vQX);
+
+        float fWeight = max(0.5, min(fLenQX, u_fK));
+        fWeight /= ( fLenQX + EPSILON );
+
+        vQX *= fWeight;
+
+        VelocityVector = writeBiasScale(vQX);
+        FragColor = vec4(VelocityVector, 0.5, 1.0);
+    }
 }

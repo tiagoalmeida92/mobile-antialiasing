@@ -8,12 +8,6 @@ in vec4 v_vPreviousPosition;
 out vec4 Velocity;
 
 // UNIFORMS
-uniform mat4 g_ViewProjectionInverseMatrix;
-uniform mat4 g_previousViewProjectionMatrix;
-
-#ifndef SMAA_FLIP_Y
-#define SMAA_FLIP_Y 0
-#endif
 
 // Constants
 #define EPSILON 0.001

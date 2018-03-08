@@ -70,11 +70,8 @@ void SMAA::createFramebuffers() {
     edgesFbo->init(width, height);
     blendFbo = new FrameBuffer();
     blendFbo->init(width, height);
-
     prevFbo = new FrameBuffer();
     prevFbo->init(width, height);
-
-
 }
 
 void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer) {

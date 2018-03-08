@@ -32,8 +32,8 @@ Renderer::Renderer(RendererOptions options)
     this->aaTechnique2 = options.aaTechnique2;
     this->model = options.model;
     this->movingCamera = options.movingCamera;
-    frameBuffer = new FrameBuffer(aaTechnique == MSAA);
-    frameBuffer2 = new FrameBuffer(aaTechnique == MSAA);
+    frameBuffer = new FrameBuffer(aaTechnique == MSAA, aaTechnique == SMAA_T);
+    frameBuffer2 = new FrameBuffer(aaTechnique == MSAA, aaTechnique == SMAA_T);
     aaResultFrameBuffer = new FrameBuffer();
     aaResultFrameBuffer2 = new FrameBuffer();
     shader = findShader(aaTechnique);
@@ -49,7 +49,7 @@ Renderer::Renderer(RendererOptions options)
         modelMatrix = hairBallMatrix;
     } else if (model.compare("cube") == 0) {
         modelMatrix = cubeMatrix;
-    }else{
+    } else {
         modelMatrix = bikeMatrix;
     }
 }
@@ -63,10 +63,7 @@ Renderer *createRenderer(RendererOptions options) {
     return renderer;
 }
 
-void Renderer::render()  {
-//    if(++frame % 5 != 0){
-//        return;
-//    }
+void Renderer::render() {
     renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -95,7 +92,8 @@ void Renderer::render()  {
 
 
 void
-Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo, Shader *screenShader) {
+Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
+                                Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -108,7 +106,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(sceneVAO);
     phongShader->use();
-    drawScene(technique == SMAA_T);
+    drawScene(technique == SMAA_T, true); //TODO only for SMAA-T
     //fbo->unbind();
     /* Second pass: apply AA technique */
     aaResultFbo->bind();
@@ -118,35 +116,18 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     } else if (technique == eSMAA) {
         smaa->execute(fbo, aaResultFbo, this);
     } else if (technique == SMAA_T) {
-        aaResultFbo->bind();
         glViewport(0, 0, width, height);
-        glClearColor(0, 0, 0, 0);
+        glClearColor(background.r, background.g, background.b, background.a);
         glClear(GL_COLOR_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
-        Shader *velocityShader = smaa->velocityShader;
-        velocityShader->use();
-        velocityShader->setInt("depthTexture", 0);
-        velocityShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
-        velocityShader->setMat4("u_mCurrentMVP", (camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix));
-//        glActiveTexture(GL_TEXTURE0);
-//        glBindTexture(GL_TEXTURE_2D, depthTexture);
-
-        glBindVertexArray(sceneVAO);
-        glBindBuffer(GL_ARRAY_BUFFER, sceneVBO);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        glEnableVertexAttribArray(VERTEX_INDEX);
-        glEnableVertexAttribArray(NORMAL_INDEX);
-        glEnableVertexAttribArray(TEXCOORDS_INDEX);
-        for (int i = 0; i < sceneNodes.size(); ++i) {
-            SceneNode &object = sceneNodes[i];
-            glDrawRangeElements(GL_TRIANGLES, object.startPosition, object.endPosition,
-                                (object.endPosition - object.startPosition), GL_UNSIGNED_INT,
-                                (void *) (object.startPosition * sizeof(GLuint)));
-        }
-        
-        
-        
-        glm::mat4 inverseTranposeMVP = (camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix);
+        glBindVertexArray(quadVAO);
+        screenShader->use();
+        screenShader->setInt("screenTexture", 0);
+        screenShader->setVec2("inverseScreenSize",
+                              glm::vec2(1 / (float) width, 1 / (float) height));
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
+        glDrawArrays(GL_TRIANGLES, 0, 3);
 //        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, previousMVPMatrix, this);
     } else {
         glViewport(0, 0, width, height);
@@ -159,7 +140,8 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
             screenShader->setFloat("aaSamples", SSAA_FACTOR * SSAA_FACTOR);
         }
         screenShader->setInt("screenTexture", 0);
-        screenShader->setVec2("inverseScreenSize", glm::vec2(1 / (float) width, 1 / (float) height));
+        screenShader->setVec2("inverseScreenSize",
+                              glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -167,7 +149,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     checkGlError("Renderer::renderWithAATechnique");
 }
 
-void Renderer::drawScene(bool jitter) {
+void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
 
     previousMVPMatrix = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
 
@@ -197,8 +179,13 @@ void Renderer::drawScene(bool jitter) {
     glm::mat4 projectionMatrix = camera->getProjectionMatrix();
     phongShader->setMat4("V", viewMatrix);
     phongShader->setMat4("P", projectionMatrix);
+    phongShader->setBool("calculateVelocity", generateVelocityVectors);
+    if (generateVelocityVectors) {
+        phongShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
+        GLenum targets[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+        glDrawBuffers(2, targets);
+    }
     phongShader->setVec3("viewPos", camera->getPosition());
-
     phongShader->setVec3("light.position", lightPos);
     phongShader->setVec3("light.ambient", glm::vec3(0.65f));
     phongShader->setVec3("light.diffuse", glm::vec3(1.00f));

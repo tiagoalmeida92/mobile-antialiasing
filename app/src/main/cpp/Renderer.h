@@ -69,18 +69,12 @@ public:
     GLuint sceneVBO;
 private:
     std::string findShader(unsigned int technique);
-
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
-
     void addTexture(std::string textureName, GLuint *textureId);
-
     void setMaterial(tinyobj::material_t &param, SceneNode &node);
-
     tinyobj::material_t getDefaultMaterial();
-
     void renderWithAATechnique(unsigned int technique, FrameBuffer *, FrameBuffer *, Shader *);
-
-    void drawScene(bool jitter);
+    void drawScene(bool jitter, bool generateVelocityVectors = false);
 
     const EGLContext mEglContext;
 
