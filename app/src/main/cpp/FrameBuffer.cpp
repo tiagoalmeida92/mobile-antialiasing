@@ -65,9 +65,8 @@ void FrameBuffer::init(int width, int height) {
     if(generateVelocity) {
         glGenTextures(1, &velocityBuffer);
         glBindTexture(GL_TEXTURE_2D, velocityBuffer);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16F, width, height, 0, GL_RG, GL_HALF_FLOAT, NULL);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, velocityBuffer,
-                               0);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, velocityBuffer, 0);
     }
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         LOGE("ERROR::FRAMEBUFFER:: Framebuffer is not complete!");

@@ -44,8 +44,8 @@ in vec4 v_vCurrentPosition;
 in vec4 v_vPreviousPosition;
 
 //OUTPUTS
-out vec4 FragColor;
-out vec2 VelocityVector;
+layout(location = 0) out vec4 FragColor;
+layout(location = 1) out vec4 VelocityVector;
 
 
 //UNIFORMS
@@ -103,7 +103,6 @@ void main()
 
         vQX *= fWeight;
 
-        VelocityVector = writeBiasScale(vQX);
-        FragColor = vec4(VelocityVector, 0.5, 1.0);
+        VelocityVector = vec4(writeBiasScale(vQX), 0.5, 1.0);
     }
 }

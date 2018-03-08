@@ -106,7 +106,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(sceneVAO);
     phongShader->use();
-    drawScene(technique == SMAA_T, true); //TODO only for SMAA-T
+    drawScene(technique == SMAA_T, technique == SMAA_T);
     //fbo->unbind();
     /* Second pass: apply AA technique */
     aaResultFbo->bind();
