@@ -113,7 +113,7 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
     } else if (technique == eSMAA) {
         smaa->execute(fbo, aaResultFbo, this);
     } else if (technique == SMAA_T) {
-        glViewport(0, 0, width, height);
+/*        glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
         glClear(GL_COLOR_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
@@ -124,8 +124,8 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
                               glm::vec2(1 / (float) width, 1 / (float) height));
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        //smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this);
+        glDrawArrays(GL_TRIANGLES, 0, 3);*/
+        smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);

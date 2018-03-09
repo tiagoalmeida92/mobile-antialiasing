@@ -5,7 +5,7 @@
 const vec2 VHALF =  vec2(0.5, 0.5);
 const vec2 VONE  =  vec2(1.0, 1.0);
 const vec2 VTWO  =  vec2(2.0, 2.0);
-const float u_fK = 4.0;
+const float u_fK = 1.0;
 
 // Bias/scale helper functions
 vec2 readBiasScale(vec2 v)
@@ -105,7 +105,7 @@ void main()
 
         vQX *= fWeight;
 
-        VelocityVector = vec4(vQX, 0.5, 1.0);
+        VelocityVector = vec4((vQX), 0.5, 1.0);
         //FragColor = VelocityVector;
     }
 }
