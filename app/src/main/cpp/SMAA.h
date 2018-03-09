@@ -48,6 +48,7 @@ public:
     FrameBuffer* prevFbo;
     FrameBuffer* velocityFbo;
     Shader *velocityShader;
+    FrameBuffer *smaaResultFbo;
 };
 
 
