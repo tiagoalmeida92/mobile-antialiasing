@@ -178,8 +178,7 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     phongShader->setBool("calculateVelocity", generateVelocityVectors);
     if (generateVelocityVectors) {
         phongShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
-        delta = clamp(delta * 1000.0f, 1.0f/60.0f, 1.0f/15.0f);
-        LOGD("Delta %f", delta);
+        delta = clamp(delta / 1000.0f, 1.0f/60.0f, 1.0f/15.0f);
         float expFPS = 0.5f * (1.0f / delta);
         phongShader->setFloat("u_fHalfExposureXFramerate", expFPS);
     }
@@ -388,8 +387,8 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
             std::string specularTextureName = materials[sceneNodes[i].material_id].specular_texname;
             if (diffuseTextureName.size() > 0)
                 addTexture(diffuseTextureName, &sceneNodes[i].diffuseTextureId);
-            if (specularTextureName.size() > 0)
-                addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
+//            if (specularTextureName.size() > 0)
+//                addTexture(specularTextureName, &sceneNodes[i].specularTextureId);
         }
     }
     addTexture("textures/test/fxaa.png", &testTextureId); //TODO temp
@@ -504,17 +503,17 @@ void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
         phongShader->setBool("material.hasDiffuseTexture", false);
         phongShader->setVec3("material.diffuse", glm::vec3(diffx, diffy, diffz));
     }
-    if (material.specular_texname.size() > 0) {
-        phongShader->setBool("material.hasSpecularTexture", true);
-        phongShader->setInt("material.specularTexture", 1);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, node.specularTextureId);
+//    if (material.specular_texname.size() > 0) {
+//        phongShader->setBool("material.hasSpecularTexture", true);
+//        phongShader->setInt("material.specularTexture", 1);
+//        glActiveTexture(GL_TEXTURE1);
+//        glBindTexture(GL_TEXTURE_2D, node.specularTextureId);
+//        phongShader->setBool("material.hasSpecularTexture", false);
+//        phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
+//    } else {
         phongShader->setBool("material.hasSpecularTexture", false);
         phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
-    } else {
-        phongShader->setBool("material.hasSpecularTexture", false);
-        phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
-    }
+//    }
 
     phongShader->setVec3("material.ambient", glm::vec3(ambx, amby, ambz));
     phongShader->setFloat("material.shininess", material.shininess);
