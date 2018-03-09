@@ -147,7 +147,7 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
 
 void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
 
-    previousMVPMatrix = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
+
     float delta = 1;
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();
@@ -186,6 +186,7 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
         float expFPS = 0.5f * (1.0f / delta);
         phongShader->setFloat("u_fHalfExposureXFramerate", expFPS);
     }
+    previousMVPMatrix = projectionMatrix * camera->getViewMatrix() * modelMatrix;
     phongShader->setVec3("viewPos", camera->getPosition());
     phongShader->setVec3("light.position", lightPos);
     phongShader->setVec3("light.ambient", glm::vec3(0.65f));
