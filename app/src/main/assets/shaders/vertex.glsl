@@ -21,7 +21,6 @@ uniform vec2 jitter;
 uniform mat4 u_mPreviousMVP;
 uniform bool calculateVelocity;
 
-
 void main(void){
     FragPos = vec3(Model * position);
     Normal = mat3(NormalMatrix) * normal;

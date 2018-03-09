@@ -50,3 +50,7 @@ unsigned long long int getTimeMs()
 int clamp(int val, int min, int max){
     return val >= max ? max : val > min ? val : min;
 }
+
+float clamp(float val, float min, float max){
+    return val >= max ? max : val > min ? val : min;
+}

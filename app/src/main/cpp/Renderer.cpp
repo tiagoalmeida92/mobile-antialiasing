@@ -90,10 +90,7 @@ void Renderer::render() {
     checkGlError("Renderer::render");
 }
 
-
-void
-Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo,
-                                Shader *screenShader) {
+void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo, Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -128,7 +125,7 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);
-//        smaa->executeTemporal(fbo, aaResultFbo, fbo->getDepthTextureId(), inverseTranposeMVP, previousMVPMatrix, this);
+        //smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -152,27 +149,26 @@ Renderer::renderWithAATechnique(unsigned int technique, FrameBuffer *fbo, FrameB
 void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
 
     previousMVPMatrix = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
-
+    float delta = 1;
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();
+        delta = nowMs - last_frame_ms;
         if (last_frame_ms > 0) {
-            cycle_ms += nowMs - last_frame_ms;
+            cycle_ms += delta;
             if (cycle_ms >= ANIMATION_TIME) {
                 cycle_ms = 0;
             }
             current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
-            //LOGD("Current angle %f", current_animation_angle);
-            camera->setRotationY(
-                    glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
+            camera->setRotationY(glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
         }
         last_frame_ms = nowMs;
     }
-    if (jitter) {
+    /*if (jitter) {
         glm::vec2 jitter = jitters[jitterPos++ % 2];
         phongShader->setVec2("jitter", glm::vec2(jitter.x / width, jitter.y / height));
     } else {
         phongShader->setVec2("jitter", glm::vec2(0, 0));
-    }
+    }*/
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
     glm::mat4 viewMatrix = camera->getViewMatrix();
@@ -182,6 +178,10 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     phongShader->setBool("calculateVelocity", generateVelocityVectors);
     if (generateVelocityVectors) {
         phongShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
+        delta = clamp(delta * 1000.0f, 1.0f/60.0f, 1.0f/15.0f);
+        LOGD("Delta %f", delta);
+        float expFPS = 0.5f * (1.0f / delta);
+        phongShader->setFloat("u_fHalfExposureXFramerate", expFPS);
     }
     phongShader->setVec3("viewPos", camera->getPosition());
     phongShader->setVec3("light.position", lightPos);

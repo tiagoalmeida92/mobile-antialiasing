@@ -52,8 +52,6 @@ void SMAA::createShaders() {
                                            "shaders/smaa/blend_height_calc_frag.glsl");
     neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
                                        "shaders/smaa/neighborhood_blending_frag.glsl");
-    velocityShader = new Shader("shaders/velocity_vertex.glsl",
-                                "shaders/velocity_frag.glsl");
     taa = new Shader("shaders/smaa/taa_vert.glsl",
                      "shaders/smaa/taa_frag.glsl");
 }
@@ -138,32 +136,11 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
 
 }
 
-void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint depthTexture,
-                           glm::mat4 inverseViewProjectionMatrix,
-                           glm::mat4 previousViewProjectionMatrix, Renderer *renderer) {
-
-    //Calculate per pixel velocity vectors
-    outFrame->bind();
-    glViewport(0, 0, width, height);
-    glClearColor(0, 0, 0, 0);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
-    velocityShader->use();
-    velocityShader->setInt("depthTexture", 0);
-    velocityShader->setMat4("g_ViewProjectionInverseMatrix", inverseViewProjectionMatrix);
-    velocityShader->setMat4("g_previousViewProjectionMatrix", previousViewProjectionMatrix);
-    velocityShader->setMat4("u_mPreviousMVP", previousViewProjectionMatrix);
-    velocityShader->setMat4("u_mCurrentMVP", inverseViewProjectionMatrix);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, depthTexture);
-    glBindVertexArray(renderer->sceneVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, renderer->sceneVBO);
-    glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint velocityBuffer,
+                           Renderer *renderer) {
 
     //Resolve temporal AA
-  /*  outFrame->bind();
+    outFrame->bind();
     glViewport(0, 0, width, height);
     glClearColor(0,0,0,0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -180,7 +157,7 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint d
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
     glActiveTexture(GL_TEXTURE2);
-    glBindTexture(GL_TEXTURE_2D, velocityFbo->getTextureId());
+    glBindTexture(GL_TEXTURE_2D, velocityBuffer);
 
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -191,7 +168,7 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint d
     //Copy to prevFrame
     glBindFramebuffer(GL_READ_FRAMEBUFFER, inFrame->getId());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
-    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);*/
+    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 }
 
@@ -212,7 +189,6 @@ void SMAA::createBuffers() {
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                           (void *) (2 * sizeof(float)));
-
 }
 
 

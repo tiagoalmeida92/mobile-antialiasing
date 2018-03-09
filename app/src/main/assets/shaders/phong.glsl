@@ -53,6 +53,7 @@ uniform vec3 viewPos;
 uniform Material material;
 uniform Light light;
 uniform bool calculateVelocity;
+uniform float u_fHalfExposureXFramerate;
 
 void main()
 {
@@ -95,7 +96,8 @@ void main()
     //Velocity vector calculation
     if(calculateVelocity){
         vec2 vQX = ((v_vCurrentPosition.xy / v_vCurrentPosition.w)
-                  - (v_vPreviousPosition.xy/ v_vPreviousPosition.w));
+                      - (v_vPreviousPosition.xy/ v_vPreviousPosition.w))
+                      * u_fHalfExposureXFramerate;
         float fLenQX = length(vQX);
 
         float fWeight = max(0.5, min(fLenQX, u_fK));
