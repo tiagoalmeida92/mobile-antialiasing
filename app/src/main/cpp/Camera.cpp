@@ -12,6 +12,7 @@ Camera::Camera(float fov, float zPosition, float nearDistance, float farDistance
     viewMatrix = glm::lookAt(cameraPosition,
                                        cameraCenter,
                                        glm::vec3(0, 1, 0));
+    jitterPos = 0;
 
 
 }

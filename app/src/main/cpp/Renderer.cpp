@@ -3,6 +3,8 @@
 
 #include "Renderer.h"
 
+#define isTemporalTechnique(technique) technique == SMAAT2x || technique == TAA
+
 static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
@@ -10,7 +12,7 @@ static const int TEXCOORDS_INDEX = 2;
 static const float ANIMATION_TIME = 15000.0f;
 
 enum AATechniques {
-    NOAA, SSAA, MSAA, FXAA, eSMAA, SMAA_T
+    NOAA, SSAA, MSAA, FXAA, SMAA1x, SMAAT2x, TAA
 };
 
 static int const SSAA_FACTOR = 2; // SSAA 4x
@@ -32,8 +34,8 @@ Renderer::Renderer(RendererOptions options)
     this->aaTechnique2 = options.aaTechnique2;
     this->model = options.model;
     this->movingCamera = options.movingCamera;
-    frameBuffer = new FrameBuffer(aaTechnique == MSAA, aaTechnique == SMAA_T);
-    frameBuffer2 = new FrameBuffer(aaTechnique == MSAA, aaTechnique == SMAA_T);
+    frameBuffer = new FrameBuffer(aaTechnique == MSAA, isTemporalTechnique(aaTechnique));
+    frameBuffer2 = new FrameBuffer(aaTechnique == MSAA, isTemporalTechnique(aaTechnique2));
     aaResultFrameBuffer = new FrameBuffer();
     aaResultFrameBuffer2 = new FrameBuffer();
     shader = findShader(aaTechnique);
@@ -102,16 +104,16 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(sceneVAO);
     phongShader->use();
-    drawScene(technique == SMAA_T, technique == SMAA_T);
+    drawScene(isTemporalTechnique(technique), isTemporalTechnique(technique));
     //fbo->unbind();
     /* Second pass: apply AA technique */
     aaResultFbo->bind();
     if (technique == MSAA) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
         glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    } else if (technique == eSMAA) {
+    } else if (technique == SMAA1x) {
         smaa->execute(fbo, aaResultFbo, this);
-    } else if (technique == SMAA_T) {
+    } else if (isTemporalTechnique(technique)) {
 /*        glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -124,7 +126,7 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);*/
-        smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this);
+        smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this, technique == SMAAT2x);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);

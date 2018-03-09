@@ -144,11 +144,10 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
 }
 
 void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint velocityBuffer,
-                           Renderer *renderer) {
+                           Renderer *renderer, bool applySMAA) {
 
     FrameBuffer * fbo = inFrame;
 
-    const bool applySMAA = true;
     if(applySMAA) {
         execute(inFrame, smaaResultFbo, renderer);
         fbo = smaaResultFbo;

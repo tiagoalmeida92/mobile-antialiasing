@@ -38,7 +38,7 @@ private:
 
     glm::vec3 cameraCenter;
     glm::mat3 rotationY;
-    int jitterPos;
+    unsigned jitterPos;
     glm::vec2 jitters [2] = {glm::vec2(0.25f, -0.25f), glm::vec2(-0.25f, 0.25f)};
 
 

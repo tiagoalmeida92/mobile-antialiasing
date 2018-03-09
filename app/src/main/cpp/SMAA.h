@@ -42,7 +42,7 @@ public:
     GLuint vbo;
 
     void executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint velocityBuffer,
-                             Renderer *pRenderer);
+                             Renderer *pRenderer, bool applySMAA);
 
     Shader *taa;
     FrameBuffer* prevFbo;
