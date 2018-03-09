@@ -16,22 +16,10 @@ Camera::Camera(float fov, float zPosition, float nearDistance, float farDistance
 
 }
 
-void Camera::setPosition(glm::vec3 position){
-    this->cameraPosition = position;
-    viewMatrix = glm::lookAt(cameraPosition,
-                             glm::vec3(0, 0, 0),
-                             glm::vec3(0, 1, 0));
-    projectionMatrix = glm::perspective(glm::radians(fov),
-                                               aspectRatio,
-                                               nearDistance,
-                                               farDistance);
-
-    viewProjectionMatrix = projectionMatrix * viewMatrix;
-}
-
-void Camera::setAspectRatio(float value) {
-
-    aspectRatio = value;
+void Camera::setScreenSize(unsigned width, unsigned height) {
+    this->width = width;
+    this->height = height;
+    aspectRatio = float(width)/ height;
     projectionMatrix = glm::perspective(glm::radians(fov),
                                                aspectRatio,
                                                nearDistance,
@@ -55,6 +43,14 @@ glm::mat4 Camera::getViewMatrix() {
 
 glm::mat4 Camera::getProjectionMatrix() {
     return projectionMatrix;
+}
+
+glm::mat4 Camera::jitter() {
+    glm::vec2 jitter = jitters[jitterPos++ % 2] / glm::vec2(width, height);
+    glm::mat4 pMCopy = projectionMatrix;
+    pMCopy[2][0] += jitter.x;
+    pMCopy[2][1] += jitter.y;
+    return pMCopy;
 }
 
 void Camera::setRotationY(glm::mat4 matrix) {

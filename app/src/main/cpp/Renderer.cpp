@@ -39,7 +39,6 @@ Renderer::Renderer(RendererOptions options)
     shader = findShader(aaTechnique);
     shader2 = findShader(aaTechnique2);
     smaa = new SMAA();
-    jitterPos = 0;
 
     if (model.compare("cage") == 0) {
         modelMatrix = cageMatrix;
@@ -171,8 +170,13 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     }*/
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
+
+
     glm::mat4 viewMatrix = camera->getViewMatrix();
     glm::mat4 projectionMatrix = camera->getProjectionMatrix();
+    if(jitter){
+        projectionMatrix = camera->jitter();
+    }
     phongShader->setMat4("V", viewMatrix);
     phongShader->setMat4("P", projectionMatrix);
     phongShader->setBool("calculateVelocity", generateVelocityVectors);
@@ -281,7 +285,7 @@ void Renderer::resize(int w, int h) {
     aaResultFrameBuffer->init(w, h);
     aaResultFrameBuffer2->init(w, h);
     smaa->setViewport(w, h);
-    camera->setAspectRatio(((float) w / h));
+    camera->setScreenSize(w, h);
     LOGD("Resize %d x %d", w, h);
 }
 

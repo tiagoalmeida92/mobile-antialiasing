@@ -63,10 +63,7 @@ public:
     void zoom(float d, float d1);
 
     glm::vec4 background;
-    GLuint quadVAO;
-    GLuint quadVBO;
-    GLuint sceneVAO;
-    GLuint sceneVBO;
+
 private:
     std::string findShader(unsigned int technique);
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
@@ -105,8 +102,7 @@ private:
     std::string shader2;
     std::string model;
     SMAA * smaa;
-    int jitterPos;
-    glm::vec2 jitters [2] = {glm::vec2(0.25f, -0.25f), glm::vec2(-0.25f, 0.25f)};
+
 
     float current_animation_angle;
     uint64_t last_frame_ms;
@@ -116,6 +112,10 @@ private:
     std::vector<GLuint> indices;
 
 
+    GLuint quadVAO;
+    GLuint quadVBO;
+    GLuint sceneVAO;
+    GLuint sceneVBO;
     GLuint ibo;
 
     GLuint testTextureId;

@@ -12,8 +12,7 @@ public:
            float nearDistance = 1,
            float farDistance = 1000);
 
-    void setPosition(glm::vec3 position);
-    void setAspectRatio(float value);
+    void setScreenSize(unsigned width, unsigned height);
     glm::mat4 getViewProjectionMatrix();
     glm::vec3 getPosition();
 
@@ -23,10 +22,14 @@ public:
 
     void setRotationY(glm::mat4 matrix);
 
+    glm::mat4 jitter();
+
 private:
     float fov;
     float nearDistance, farDistance;
     float aspectRatio;
+    unsigned int width;
+    unsigned int height;
 
     glm::mat4 viewMatrix;
     glm::mat4 projectionMatrix;
@@ -35,6 +38,10 @@ private:
 
     glm::vec3 cameraCenter;
     glm::mat3 rotationY;
+    int jitterPos;
+    glm::vec2 jitters [2] = {glm::vec2(0.25f, -0.25f), glm::vec2(-0.25f, 0.25f)};
+
+
 };
 
 
