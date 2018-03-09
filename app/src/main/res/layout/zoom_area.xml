@@ -19,6 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="5dp"
             android:layout_gravity="center_vertical"
+            android:textColor="@android:color/white"
             tools:text="FXAA"/>
     </LinearLayout>
 
@@ -37,6 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="5dp"
             android:layout_gravity="center_vertical"
+            android:textColor="@android:color/white"
             tools:text="SMAA"/>
     </LinearLayout>
 
