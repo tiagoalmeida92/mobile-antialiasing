@@ -35,7 +35,7 @@ Renderer::Renderer(RendererOptions options)
     this->model = options.model;
     this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer(aaTechnique == MSAA, isTemporalTechnique(aaTechnique));
-    frameBuffer2 = new FrameBuffer(aaTechnique == MSAA, isTemporalTechnique(aaTechnique2));
+    frameBuffer2 = new FrameBuffer(aaTechnique2 == MSAA, isTemporalTechnique(aaTechnique2));
     aaResultFrameBuffer = new FrameBuffer();
     aaResultFrameBuffer2 = new FrameBuffer();
     shader = findShader(aaTechnique);
@@ -114,18 +114,6 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
     } else if (technique == SMAA1x) {
         smaa->execute(fbo, aaResultFbo, this);
     } else if (isTemporalTechnique(technique)) {
-/*        glViewport(0, 0, width, height);
-        glClearColor(background.r, background.g, background.b, background.a);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glDisable(GL_DEPTH_TEST);
-        glBindVertexArray(quadVAO);
-        screenShader->use();
-        screenShader->setInt("screenTexture", 0);
-        screenShader->setVec2("inverseScreenSize",
-                              glm::vec2(1 / (float) width, 1 / (float) height));
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
-        glDrawArrays(GL_TRIANGLES, 0, 3);*/
         smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this, camera->getJitterPosition(), technique == SMAAT2x);
     } else {
         glViewport(0, 0, width, height);
@@ -148,8 +136,6 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
 }
 
 void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
-
-
     float delta = 1;
     if (movingCamera) {
         uint64_t nowMs = getTimeMs();
@@ -597,7 +583,7 @@ std::string Renderer::findShader(unsigned int technique) {
         case SSAA:
             return "supersampling";
         case FXAA:
-            return "fxaa";
+            return "FXAA_DefaultES";
         case MSAA:
         case NOAA:
         default:
