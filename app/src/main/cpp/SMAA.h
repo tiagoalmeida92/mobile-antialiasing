@@ -18,7 +18,9 @@ public:
     GLuint areaTextureId;
     GLuint searchTextureId;
 
-    void execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer);
+    void execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer, bool temporal = false, glm::vec4 subsampleIndices = glm::vec4(0));
+    void executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint velocityBuffer,
+                         Renderer *pRenderer, unsigned jitter, bool applySMAA);
 
     void createShaders();
 
@@ -41,8 +43,7 @@ public:
     GLuint vao;
     GLuint vbo;
 
-    void executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint velocityBuffer,
-                             Renderer *pRenderer, bool applySMAA);
+
 
     Shader *taa;
     FrameBuffer* prevFbo;

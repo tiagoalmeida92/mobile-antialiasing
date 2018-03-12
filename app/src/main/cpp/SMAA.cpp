@@ -52,8 +52,8 @@ void SMAA::createShaders() {
     //"shaders/smaa/smaa.glsl"
     edgeDetection = new Shader("shaders/smaa/edge_detection_vert.glsl",
                                "shaders/smaa/edge_detection_frag.glsl");
-    blendingWeightCalculation = new Shader("shaders/smaa/blend_height_calc_vert.glsl",
-                                           "shaders/smaa/blend_height_calc_frag.glsl");
+    blendingWeightCalculation = new Shader("shaders/smaa/blend_weight_calc_vert.glsl",
+                                           "shaders/smaa/blend_weight_calc_frag.glsl");
     neightborhoodBlending = new Shader("shaders/smaa/neighborhood_blending_vert.glsl",
                                        "shaders/smaa/neighborhood_blending_frag.glsl");
     taa = new Shader("shaders/smaa/taa_vert.glsl",
@@ -79,7 +79,7 @@ void SMAA::createFramebuffers() {
     smaaResultFbo->init(width, height);
 }
 
-void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer) {
+void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *renderer, bool temporal, glm::vec4 subsampleIndices) {
     glm::vec4 background = renderer->background;
     glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
 
@@ -113,6 +113,8 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
     blendingWeightCalculation->setInt("areaTex", 1);
     blendingWeightCalculation->setInt("searchTex", 2);
     blendingWeightCalculation->setVec4("screenMetrics", screenMetrics);
+    //for temporal, default vec4(0)
+    blendingWeightCalculation->setVec4("subsampleIndices", subsampleIndices);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, edgesFbo->getTextureId());
@@ -144,12 +146,19 @@ void SMAA::execute(FrameBuffer *inFrame, FrameBuffer *outFrame, Renderer *render
 }
 
 void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint velocityBuffer,
-                           Renderer *renderer, bool applySMAA) {
+                           Renderer *renderer, unsigned jitter, bool applySMAA) {
 
     FrameBuffer * fbo = inFrame;
 
     if(applySMAA) {
-        execute(inFrame, smaaResultFbo, renderer);
+/*      *    @SUBSAMPLE_INDICES
+        *
+        *    | S# |  Camera Jitter   |  subsampleIndices    |
+        *    +----+------------------+---------------------+
+        *    |  0 |  ( 0.25, -0.25)  |  float4(1, 1, 1, 0)  |
+        *    |  1 |  (-0.25,  0.25)  |  float4(2, 2, 2, 0)  |*/
+
+        execute(inFrame, smaaResultFbo, renderer, true, jitter % 2 == 0 ? glm::vec4(1, 1, 1, 0): glm::vec4(2, 2, 2, 0));
         fbo = smaaResultFbo;
     }
 

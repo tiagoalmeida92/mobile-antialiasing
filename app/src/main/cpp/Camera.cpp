@@ -47,7 +47,7 @@ glm::mat4 Camera::getProjectionMatrix() {
 }
 
 glm::mat4 Camera::jitter() {
-    glm::vec2 jitter = jitters[jitterPos++ % 2] / glm::vec2(width, height);
+    glm::vec2 jitter = jitters[++jitterPos % 2] / glm::vec2(width, height);
     glm::mat4 pMCopy = projectionMatrix;
     pMCopy[2][0] += jitter.x;
     pMCopy[2][1] += jitter.y;
@@ -58,4 +58,8 @@ void Camera::setRotationY(glm::mat4 matrix) {
     rotationY = matrix;
     glm::vec3 newPosition = glm::mat3(matrix) * cameraPosition;
     viewMatrix = glm::lookAt(newPosition, cameraCenter, glm::vec3(0,1,0));
+}
+
+unsigned int Camera::getJitterPosition() {
+    return jitterPos;
 }

@@ -14,6 +14,7 @@ uniform sampler2D edgesTex;
 uniform sampler2D areaTex;
 uniform sampler2D searchTex;
 uniform vec4 screenMetrics;
+uniform vec4 subsampleIndices;
 
 #include "shaders/smaa/shaderDefines.glsl"
 #define SMAA_INCLUDE_VS 0
@@ -27,5 +28,5 @@ void main() {
     offsets[0] = offset0;
     offsets[1] = offset1;
     offsets[2] = offset2;
-    outColor = SMAABlendingWeightCalculationPS(TexCoords, pixcoord, offsets, edgesTex, areaTex, searchTex, vec4(0.0, 0.0, 0.0, 0.0));
+    outColor = SMAABlendingWeightCalculationPS(TexCoords, pixcoord, offsets, edgesTex, areaTex, searchTex, subsampleIndices);
 }

@@ -24,6 +24,8 @@ public:
 
     glm::mat4 jitter();
 
+    unsigned int getJitterPosition();
+
 private:
     float fov;
     float nearDistance, farDistance;

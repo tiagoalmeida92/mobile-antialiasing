@@ -126,7 +126,7 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, fbo->getVelocityTextureId());
         glDrawArrays(GL_TRIANGLES, 0, 3);*/
-        smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this, technique == SMAAT2x);
+        smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this, camera->getJitterPosition(), technique == SMAAT2x);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
