@@ -150,12 +150,6 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
         }
         last_frame_ms = nowMs;
     }
-    /*if (jitter) {
-        glm::vec2 jitter = jitters[jitterPos++ % 2];
-        phongShader->setVec2("jitter", glm::vec2(jitter.x / width, jitter.y / height));
-    } else {
-        phongShader->setVec2("jitter", glm::vec2(0, 0));
-    }*/
     phongShader->setMat4("Model", modelMatrix);
     phongShader->setMat4("NormalMatrix", transpose(inverse(modelMatrix)));
 
