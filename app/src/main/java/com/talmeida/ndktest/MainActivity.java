@@ -1,6 +1,7 @@
 package com.talmeida.ndktest;
 
 import android.os.Bundle;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.View;
@@ -48,6 +49,7 @@ public class MainActivity extends AppCompatActivity {
         }
         frameLayout.addView(mZoomIndicatorView);
         mFpsCounter = new TextView(this);
+        mFpsCounter.setTextColor(ContextCompat.getColor(this, android.R.color.white));
         mFpsCounter.setPadding(50, 50, 0, 0);
 //        mFpsCounter.setText("Loading 3D model...");
         frameLayout.addView(mFpsCounter);

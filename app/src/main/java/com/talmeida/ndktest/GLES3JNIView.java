@@ -3,6 +3,7 @@ package com.talmeida.ndktest;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -60,7 +61,7 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        //setMeasuredDimension(400, 400);
+        //setMeasuredDimension(230, 200);
     }
 
     @Override
