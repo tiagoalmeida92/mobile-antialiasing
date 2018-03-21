@@ -67,10 +67,10 @@ public class ChooserActivity extends AppCompatActivity {
             }
         });
 
-
-        spinnerAaTechnique.setSelection(6);
-        spinner3DModel.setSelection(1);
-
+        if(BuildConfig.DEBUG) {
+            spinnerAaTechnique.setSelection(6);
+            spinner3DModel.setSelection(1);
+        }
     }
 
     public void onButtonClick(View view) {

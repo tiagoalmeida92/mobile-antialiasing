@@ -47,7 +47,9 @@ glm::mat4 Camera::getProjectionMatrix() {
 }
 
 glm::mat4 Camera::jitter() {
-    glm::vec2 jitter = jitters[jitterPos % 2] / glm::vec2(width, height);
+    glm::vec2 jitter = jitters[jitterPos % 2];
+    jitter.x /= width;
+    jitter.y /= height;
     glm::mat4 pMCopy = projectionMatrix;
     pMCopy[2][0] += jitter.x;
     pMCopy[2][1] += jitter.y;
