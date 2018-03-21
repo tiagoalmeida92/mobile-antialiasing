@@ -87,6 +87,7 @@ void Renderer::render() {
         glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT,
                           GL_NEAREST);
     }
+    camera->incJitterPosition();
     glUseProgram(0);
     checkGlError("Renderer::render");
 }

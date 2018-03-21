@@ -26,6 +26,8 @@ public:
 
     unsigned int getJitterPosition();
 
+    void incJitterPosition();
+
 private:
     float fov;
     float nearDistance, farDistance;
