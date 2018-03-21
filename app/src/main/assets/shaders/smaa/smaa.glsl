@@ -507,8 +507,18 @@
 #define SMAA_SEARCHTEX_SELECT(sample) sample.r
 #endif
 
+const vec2 VHALF =  vec2(0.5, 0.5);
+const vec2 VONE  =  vec2(1.0, 1.0);
+const vec2 VTWO  =  vec2(2.0, 2.0);
+
+// Bias/scale helper functions
+vec2 readBiasScale(vec2 v)
+{
+    return v * VTWO - VONE;
+}
+
 #ifndef SMAA_DECODE_VELOCITY
-#define SMAA_DECODE_VELOCITY(sample) (float2(sample.r * SMAA_RT_METRICS.x, sample.g * SMAA_RT_METRICS.y))
+#define SMAA_DECODE_VELOCITY(sample) (float2(readBiasScale(sample.rg) * SMAA_RT_METRICS.rg))
 #endif
 
 #ifndef DEBUG_VELOCITY
@@ -1334,6 +1344,12 @@ float4 SMAAResolvePS(float2 texcoord,
     // Velocity is assumed to be calculated for motion blur, so we need to
     // inverse it for reprojection:
     float2 velocity = -SMAA_DECODE_VELOCITY(SMAASamplePoint(velocityTex, texcoord).rg);
+
+/*    float boundX = SMAA_RT_METRICS.x * 0.5;
+    float boundY = SMAA_RT_METRICS.y * 0.5;
+    velocity.x = clamp(velocity.x, -boundX, boundX);
+    velocity.y = clamp(velocity.y, -boundY, boundY);*/
+
 
     // Fetch current pixel:
     float4 current = SMAASamplePoint(currentColorTex, texcoord);

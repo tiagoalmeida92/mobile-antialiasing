@@ -53,6 +53,7 @@ public class ChooserActivity extends AppCompatActivity {
         // Apply the adapter to the spinner
         spinner3DModel.setAdapter(adapterModels);
 
+
         checkBoxAnimateScene = findViewById(R.id.checkBox);
         checkboxCompareTechniques = findViewById(R.id.checkBox2);
         checkboxCompareTechniques.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -66,6 +67,9 @@ public class ChooserActivity extends AppCompatActivity {
             }
         });
 
+
+        spinnerAaTechnique.setSelection(6);
+        spinner3DModel.setSelection(1);
 
     }
 
