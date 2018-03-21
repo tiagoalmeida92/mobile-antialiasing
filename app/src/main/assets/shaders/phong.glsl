@@ -1,5 +1,7 @@
 #version 300 es
 
+precision highp float;
+
 // Constants
 #define EPSILON 0.001
 const vec2 VHALF =  vec2(0.5, 0.5);
