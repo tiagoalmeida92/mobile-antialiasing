@@ -511,6 +511,10 @@
 #define SMAA_DECODE_VELOCITY(sample) (float2(sample.r * SMAA_RT_METRICS.x, sample.g * SMAA_RT_METRICS.y))
 #endif
 
+#ifndef DEBUG_VELOCITY
+#define DEBUG_VELOCITY 0
+#endif
+
 //-----------------------------------------------------------------------------
 // Non-Configurable Defines
 
@@ -1342,8 +1346,11 @@ float4 SMAAResolvePS(float2 texcoord,
     float weight = 0.5 * saturate(1.0 - sqrt(delta) * SMAA_REPROJECTION_WEIGHT_SCALE);
 
     // Blend the pixels according to the calculated weight:
-    //return float4(velocity * 200.0, 0.0, 1.0);
+    #if DEBUG_VELOCITY
+    return float4(SMAASamplePoint(velocityTex, texcoord).rg, 0.5, 1.0);
+    #else
     return lerp(current, previous, weight);
+    #endif
     #else
     // Just blend the pixels:
     float4 current = SMAASamplePoint(currentColorTex, texcoord);

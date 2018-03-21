@@ -64,6 +64,8 @@ public:
 
     glm::vec4 background;
 
+    GLuint quadVAO;
+    GLuint quadVBO;
 private:
     std::string findShader(unsigned int technique);
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
@@ -112,8 +114,6 @@ private:
     std::vector<GLuint> indices;
 
 
-    GLuint quadVAO;
-    GLuint quadVBO;
     GLuint sceneVAO;
     GLuint sceneVBO;
     GLuint ibo;

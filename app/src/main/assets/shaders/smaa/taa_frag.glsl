@@ -16,6 +16,8 @@ uniform vec4 screenMetrics;
 #define SMAA_INCLUDE_VS 0
 #define SMAA_INCLUDE_PS 1
 #define SMAA_REPROJECTION 1
+#define DEBUG_VELOCITY 1
+
 
 #include "shaders/smaa/smaa.glsl"
 
