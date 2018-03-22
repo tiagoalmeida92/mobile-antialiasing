@@ -66,9 +66,12 @@ Renderer *createRenderer(RendererOptions options) {
 
 void Renderer::render() {
     renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+
+    blitFbo(aaResultFrameBuffer->getId(), aaResultFrameBuffer->getTextureId());
+
+    //glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
+    //glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    //glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
     if (aaTechnique != aaTechnique2) {
         // zoom rectangle
@@ -245,6 +248,7 @@ bool Renderer::init() {
     phongShader = new Shader(vertexShader, fragmentShader);
     aa1ScreenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader + ".glsl");
     aa2screenShader = new Shader("shaders/screen_vertex.glsl", "shaders/" + shader2 + ".glsl");
+    blitShader = new Shader("shaders/screen_vertex.glsl", "shaders/passthrough.glsl");
 
     checkGlError("Renderer::init");
 
@@ -585,4 +589,37 @@ std::string Renderer::findShader(unsigned int technique) {
         default:
             return "passthrough";
     }
+}
+
+void Renderer::blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst, GLuint buffer){
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboDst);
+    glReadBuffer(buffer);
+    GLenum targets[1] = {buffer};
+    glDrawBuffers(1, targets);
+    glViewport(0, 0, width, height);
+    glClearColor(background.r, background.g, background.b, background.a);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glBindVertexArray(quadVAO);
+    blitShader->use();
+    blitShader->setInt("screenTexture", 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texSrc);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+void Renderer::debugTexture(GLuint fboSrc, GLuint texSrc){
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glClearColor(background.r, background.g, background.b, background.a);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glBindVertexArray(quadVAO);
+    blitShader->use();
+    blitShader->setInt("screenTexture", 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texSrc);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 }

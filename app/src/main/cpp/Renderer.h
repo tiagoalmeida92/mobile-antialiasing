@@ -66,6 +66,10 @@ public:
 
     GLuint quadVAO;
     GLuint quadVBO;
+    Shader *blitShader;
+
+    void blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst, GLuint buffer = GL_COLOR_ATTACHMENT0);
+
 private:
     std::string findShader(unsigned int technique);
     void createBuffers(tinyobj::attrib_t &param, std::vector<tinyobj::shape_t> &vector);
@@ -153,6 +157,8 @@ private:
 
     unsigned frame;
     glm::mat4 modelMatrix;
+
+    void debugTexture(GLuint fboSrc, GLuint texSrc);
 };
 
 extern Renderer *createRenderer(RendererOptions);
