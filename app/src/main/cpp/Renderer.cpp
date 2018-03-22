@@ -591,12 +591,9 @@ std::string Renderer::findShader(unsigned int technique) {
     }
 }
 
-void Renderer::blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst, GLuint buffer){
+void Renderer::blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst) {
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
-    glReadBuffer(buffer);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboDst);
-    GLenum targets[1] = {fboDst == 0 ? GL_BACK : buffer};
-    glDrawBuffers(1, targets);
     glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
     glClear(GL_COLOR_BUFFER_BIT);

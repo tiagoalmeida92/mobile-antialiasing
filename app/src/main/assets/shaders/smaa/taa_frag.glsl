@@ -10,6 +10,7 @@ out vec4 outColor;
 uniform sampler2D colorTex;
 uniform sampler2D colorTexPrev;
 uniform sampler2D velocityTex;
+uniform sampler2D velocityTexPrev;
 uniform vec4 screenMetrics;
 
 #include "shaders/smaa/shaderDefines.glsl"
@@ -23,6 +24,7 @@ uniform vec4 screenMetrics;
 
 void main(){
 //    outColor = texture(velocityTex, TexCoords);
+//    outColor = texture(velocityTexPrev, TexCoords);
 //    outColor = texture(colorTex, TexCoords);
 //    outColor = texture(colorTexPrev, TexCoords);
     outColor = SMAAResolvePS(TexCoords, colorTex, colorTexPrev

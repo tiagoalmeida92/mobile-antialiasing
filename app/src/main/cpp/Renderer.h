@@ -68,7 +68,7 @@ public:
     GLuint quadVBO;
     Shader *blitShader;
 
-    void blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst, GLuint buffer = GL_COLOR_ATTACHMENT0);
+    void blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst);
 
 private:
     std::string findShader(unsigned int technique);

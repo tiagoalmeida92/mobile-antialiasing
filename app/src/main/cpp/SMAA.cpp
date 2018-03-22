@@ -74,7 +74,8 @@ void SMAA::createFramebuffers() {
     blendFbo->init(width, height);
     prevFbo = new FrameBuffer();
     prevFbo->init(width, height);
-
+    prevVelocityFbo = new FrameBuffer();
+    prevVelocityFbo->init(width, height);
     smaaResultFbo = new FrameBuffer();
     smaaResultFbo->init(width, height);
 }
@@ -173,6 +174,7 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint v
     taa->setInt("colorTex", 0);
     taa->setInt("colorTexPrev", 1);
     taa->setInt("velocityTex", 2);
+    taa->setInt("velocityTexPrev", 3);
     glm::vec4 screenMetrics = glm::vec4(1.0f / width, 1.0f / height, width, height);
     taa->setVec4("screenMetrics", screenMetrics);
 
@@ -182,6 +184,8 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint v
     glBindTexture(GL_TEXTURE_2D, prevFbo->getTextureId());
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D, velocityBuffer);
+    glActiveTexture(GL_TEXTURE3);
+    glBindTexture(GL_TEXTURE_2D, prevVelocityFbo->getTextureId());
 
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -189,10 +193,13 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint v
     glEnableVertexAttribArray(1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
+    renderer->blitFbo(fbo->getId(), fbo->getTextureId(), prevFbo->getId());
+    renderer->blitFbo(fbo->getId(), fbo->getVelocityTextureId(), prevVelocityFbo->getId());
+
     //Copy to prevFrame
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
-    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+//    glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
+//    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevFbo->getId());
+//    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 }
 
