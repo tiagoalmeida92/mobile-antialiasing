@@ -25,5 +25,9 @@ void main(){
 //    outColor = texture(velocityTex, TexCoords);
 //    outColor = texture(colorTex, TexCoords);
 //    outColor = texture(colorTexPrev, TexCoords);
-    outColor = SMAAResolvePS(TexCoords, colorTex, colorTexPrev, velocityTex);
+    outColor = SMAAResolvePS(TexCoords, colorTex, colorTexPrev
+        #if SMAA_REPROJECTION
+        , velocityTex
+        #endif
+    );
 }
