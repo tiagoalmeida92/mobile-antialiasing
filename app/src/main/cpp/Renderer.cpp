@@ -67,11 +67,11 @@ Renderer *createRenderer(RendererOptions options) {
 void Renderer::render() {
     renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
 
-    blitFbo(aaResultFrameBuffer->getId(), aaResultFrameBuffer->getTextureId());
+    //blitFbo(aaResultFrameBuffer->getId(), aaResultFrameBuffer->getTextureId(), 0);
 
-    //glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
-    //glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    //glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
     if (aaTechnique != aaTechnique2) {
         // zoom rectangle
@@ -593,9 +593,9 @@ std::string Renderer::findShader(unsigned int technique) {
 
 void Renderer::blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst, GLuint buffer){
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboDst);
     glReadBuffer(buffer);
-    GLenum targets[1] = {buffer};
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboDst);
+    GLenum targets[1] = {fboDst == 0 ? GL_BACK : buffer};
     glDrawBuffers(1, targets);
     glViewport(0, 0, width, height);
     glClearColor(background.r, background.g, background.b, background.a);
