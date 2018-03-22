@@ -164,12 +164,13 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     phongShader->setMat4("P", projectionMatrix);
     phongShader->setBool("calculateVelocity", generateVelocityVectors);
     if (generateVelocityVectors) {
+        phongShader->setMat4("u_unjitteredProjectionMatrix", camera->getProjectionMatrix());
         phongShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
         delta = clamp(delta / 1000.0f, 1.0f/60.0f, 1.0f/15.0f);
         float expFPS = 0.5f * (1.0f / delta);
         phongShader->setFloat("u_fHalfExposureXFramerate", expFPS);
     }
-    previousMVPMatrix = projectionMatrix * camera->getViewMatrix() * modelMatrix;
+    previousMVPMatrix = camera->getProjectionMatrix() * camera->getViewMatrix() * modelMatrix;
     phongShader->setVec3("viewPos", camera->getPosition());
     phongShader->setVec3("light.position", lightPos);
     phongShader->setVec3("light.ambient", glm::vec3(0.65f));

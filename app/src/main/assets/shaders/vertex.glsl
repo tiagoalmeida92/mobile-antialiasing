@@ -18,6 +18,7 @@ out vec4 v_vPreviousPosition;
 uniform mat4 Model;
 uniform mat4 V;
 uniform mat4 P;
+uniform mat4 u_unjitteredProjectionMatrix;
 uniform mat4 NormalMatrix;
 uniform vec2 jitter;
 uniform mat4 u_mPreviousMVP;
@@ -31,7 +32,7 @@ void main(void){
 
     //Velocity vectors calculation
     if(calculateVelocity){
-        v_vCurrentPosition = gl_Position;
+        v_vCurrentPosition = u_unjitteredProjectionMatrix * V * Model * position;
         v_vPreviousPosition = u_mPreviousMVP * position;
     }
 
