@@ -1352,20 +1352,20 @@ float4 SMAAResolvePS(float2 texcoord,
     // Reproject current coordinates and fetch previous pixel:
     float4 previous = SMAASamplePoint(previousColorTex, texcoord + velocity);
 
-    float packedVelocity = sqrt(5.0 * length(-velocity));
-
-    float2 prevVelocity = SMAA_DECODE_VELOCITY(SMAASamplePoint(prevVelocityTex, texcoord + velocity));
-    float prevPackedVelocity = sqrt(5.0 * length(prevVelocity));
+    float velocityLength = length(SMAASamplePoint(velocityTex, texcoord).rg);
+    float prevVelocityLength = length(SMAASamplePoint(prevVelocityTex, texcoord + velocity).rg);
 
     // Attenuate the previous pixel if the velocity is different:
-    float delta = abs(packedVelocity * packedVelocity - prevPackedVelocity * prevPackedVelocity) / 5.0;
-    float weight = 0.5 * saturate(1.0 - sqrt(delta) * SMAA_REPROJECTION_WEIGHT_SCALE);
+    float delta = abs(velocityLength - prevVelocityLength);
+    float weight = 0.5 * saturate(1.0 - delta * SMAA_REPROJECTION_WEIGHT_SCALE);
 
     // Blend the pixels according to the calculated weight:
     #if DEBUG_VELOCITY
     return float4(SMAASamplePoint(velocityTex, texcoord).rg, 0.5, 1.0);
     #else
-    return lerp(current, previous, weight);
+    float4 result = lerp(current, previous, weight);
+    //result = float4(delta, delta, 0.5, 1.0);
+    return result;
     #endif
     #else
     // Just blend the pixels:
