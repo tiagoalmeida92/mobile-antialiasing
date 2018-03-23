@@ -1338,6 +1338,7 @@ float4 SMAAResolvePS(float2 texcoord,
                      SMAATexture2D(previousColorTex)
                      #if SMAA_REPROJECTION
                      , SMAATexture2D(velocityTex)
+                     , SMAATexture2D(prevVelocityTex)
                      #endif
                      ) {
     #if SMAA_REPROJECTION
@@ -1345,20 +1346,19 @@ float4 SMAAResolvePS(float2 texcoord,
     // inverse it for reprojection:
     float2 velocity = -SMAA_DECODE_VELOCITY(SMAASamplePoint(velocityTex, texcoord).rg);
 
-/*    float boundX = SMAA_RT_METRICS.x * 0.5;
-    float boundY = SMAA_RT_METRICS.y * 0.5;
-    velocity.x = clamp(velocity.x, -boundX, boundX);
-    velocity.y = clamp(velocity.y, -boundY, boundY);*/
-
-
     // Fetch current pixel:
     float4 current = SMAASamplePoint(currentColorTex, texcoord);
 
     // Reproject current coordinates and fetch previous pixel:
     float4 previous = SMAASamplePoint(previousColorTex, texcoord + velocity);
 
+    float packedVelocity = sqrt(5.0 * length(-velocity));
+
+    float2 prevVelocity = SMAA_DECODE_VELOCITY(SMAASamplePoint(prevVelocityTex, texcoord + velocity));
+    float prevPackedVelocity = sqrt(5.0 * length(prevVelocity));
+
     // Attenuate the previous pixel if the velocity is different:
-    float delta = abs(current.a * current.a - previous.a * previous.a) / 5.0;
+    float delta = abs(packedVelocity * packedVelocity - prevPackedVelocity * prevPackedVelocity) / 5.0;
     float weight = 0.5 * saturate(1.0 - sqrt(delta) * SMAA_REPROJECTION_WEIGHT_SCALE);
 
     // Blend the pixels according to the calculated weight:
