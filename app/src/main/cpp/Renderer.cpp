@@ -9,7 +9,7 @@ static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
 
-static const float ANIMATION_TIME = 15000.0f;
+static const float ANIMATION_TIME = 60000.0f;
 
 enum AATechniques {
     NOAA, SSAA, MSAA, FXAA, SMAA1x, SMAAT2x, TAA

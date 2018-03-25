@@ -68,8 +68,8 @@ public class ChooserActivity extends AppCompatActivity {
         });
 
         if(BuildConfig.DEBUG) {
-            spinnerAaTechnique.setSelection(6);
-            spinner3DModel.setSelection(1);
+            //spinnerAaTechnique.setSelection(6);
+            //spinner3DModel.setSelection(1);
         }
     }
 

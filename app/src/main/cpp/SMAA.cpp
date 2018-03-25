@@ -194,7 +194,7 @@ void SMAA::executeTemporal(FrameBuffer *inFrame, FrameBuffer *outFrame, GLuint v
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     renderer->blitFbo(fbo->getId(), fbo->getTextureId(), prevFbo->getId());
-    renderer->blitFbo(fbo->getId(), fbo->getVelocityTextureId(), prevVelocityFbo->getId());
+    renderer->blitFbo(inFrame->getId(), inFrame->getVelocityTextureId(), prevVelocityFbo->getId());
 
     //Copy to prevFrame
 //    glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
