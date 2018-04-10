@@ -8,6 +8,9 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
 
@@ -18,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private String mTechnique;
     private String mTechnique2;
 
-
+    List<Byte> fpsData = new ArrayList<>(1000000);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +80,7 @@ public class MainActivity extends AppCompatActivity {
                 mFpsCounter.setText(fps + " FPS");
             }
         });
+        fpsData.add((byte) fps);
 
     }
 
@@ -89,6 +93,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         Log.d(TAG, "onStop");
+        Log.d(TAG, fpsData.toString());
     }
 
     @Override
