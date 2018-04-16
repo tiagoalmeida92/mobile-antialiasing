@@ -3,7 +3,6 @@ package com.talmeida.ndktest;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -101,7 +100,7 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
             frames++;
             if(System.nanoTime() - startTime >= 1000000000) {
                 //Log.d("FPSCounter", "fps: " + frames);
-                mContext.setFPS(frames);
+                mContext.setFPS(Math.min(frames, 60));
                 frames = 0;
                 startTime = System.nanoTime();
             }
