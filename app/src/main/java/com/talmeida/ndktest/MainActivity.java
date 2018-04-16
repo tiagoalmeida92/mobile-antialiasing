@@ -33,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
         mTechnique2 = getResources().getStringArray(R.array.aa_techniques)[algorithm2];
         String model = getIntent().getStringExtra("model");
         boolean animate = getIntent().getBooleanExtra("animate", false);
+        boolean showFps = getIntent().getBooleanExtra("showFps", false);
         FrameLayout frameLayout = new FrameLayout(this);
         mView = new GLES3JNIView(this, algorithm, algorithm2, model == null ? "sponza" : model, animate);
 //        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
@@ -54,6 +55,9 @@ public class MainActivity extends AppCompatActivity {
         mFpsCounter = new TextView(this);
         mFpsCounter.setTextColor(ContextCompat.getColor(this, android.R.color.white));
         mFpsCounter.setPadding(50, 50, 0, 0);
+        if(!showFps){
+            mFpsCounter.setVisibility(View.GONE);
+        }
 //        mFpsCounter.setText("Loading 3D model...");
         frameLayout.addView(mFpsCounter);
         setContentView(frameLayout);

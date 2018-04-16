@@ -20,6 +20,7 @@ public class ChooserActivity extends AppCompatActivity {
     private Spinner spinner3DModel;
     private CheckBox checkBoxAnimateScene;
     private CheckBox checkboxCompareTechniques;
+    private CheckBox checkboxShowFps;
 
 
     @Override
@@ -67,6 +68,8 @@ public class ChooserActivity extends AppCompatActivity {
             }
         });
 
+        checkboxShowFps = findViewById(R.id.checkBox3);
+
         if(BuildConfig.DEBUG) {
             //spinnerAaTechnique.setSelection(6);
             //spinner3DModel.setSelection(1);
@@ -80,6 +83,7 @@ public class ChooserActivity extends AppCompatActivity {
         intent.putExtra("algorithm2", checkboxCompareTechniques.isChecked() ? spinnerAaTechnique2.getSelectedItemPosition() : selectedAaTechnique);
         intent.putExtra("model", (String) spinner3DModel.getSelectedItem());
         intent.putExtra("animate", checkBoxAnimateScene.isChecked());
+        intent.putExtra("showFps", checkboxShowFps.isChecked());
         startActivity(intent);
     }
 }
