@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private String mTechnique;
     private String mTechnique2;
 
-    List<Byte> fpsData = new ArrayList<>(1000000);
+    List<Byte> fpsData = new ArrayList<>(300);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
