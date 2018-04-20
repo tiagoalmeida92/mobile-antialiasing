@@ -36,6 +36,8 @@ Renderer::Renderer(RendererOptions options)
     this->movingCamera = options.movingCamera;
     frameBuffer = new FrameBuffer(aaTechnique == MSAA, isTemporalTechnique(aaTechnique));
     frameBuffer2 = new FrameBuffer(aaTechnique2 == MSAA, isTemporalTechnique(aaTechnique2));
+    defaultFrameBuffer = new FrameBuffer();
+    defaultFrameBuffer->fbo = 0;
     aaResultFrameBuffer = new FrameBuffer();
     aaResultFrameBuffer2 = new FrameBuffer();
     shader = findShader(aaTechnique);
@@ -65,37 +67,37 @@ Renderer *createRenderer(RendererOptions options) {
 }
 
 void Renderer::render() {
-    renderWithAATechnique(aaTechnique, frameBuffer, aaResultFrameBuffer, aa1ScreenShader);
+    renderWithAATechnique(aaTechnique, frameBuffer, defaultFrameBuffer, aa1ScreenShader);
 
     //blitFbo(aaResultFrameBuffer->getId(), aaResultFrameBuffer->getTextureId(), 0);
 
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-
-    if (aaTechnique != aaTechnique2) {
-        // zoom rectangle
-        int invertedY = std::abs((int) zoomCenterY - height - 1);
-        int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
-        int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
-        int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
-        int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
-        //First technique zoom
-        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
-                          GL_NEAREST);
-        renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-        //Second technique zoom
-        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT,
-                          GL_NEAREST);
-    }
+//    glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer->getId());
+//    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+//    glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+//
+//    if (aaTechnique != aaTechnique2) {
+//        // zoom rectangle
+//        int invertedY = std::abs((int) zoomCenterY - height - 1);
+//        int startX = clamp(zoomCenterX - zoomSize / 2, 0, width - zoomSize);
+//        int startY = clamp(invertedY - zoomSize / 2, 0, height - zoomSize);
+//        int endX = clamp(zoomCenterX + zoomSize / 2, zoomSize, width - 1);
+//        int endY = clamp(invertedY + zoomSize / 2, zoomSize, height - 1);
+//        //First technique zoom
+//        glBlitFramebuffer(startX, startY, endX, endY, 10, 330, 310, 630, GL_COLOR_BUFFER_BIT,
+//                          GL_NEAREST);
+//        renderWithAATechnique(aaTechnique2, frameBuffer2, aaResultFrameBuffer2, aa2screenShader);
+//        glBindFramebuffer(GL_READ_FRAMEBUFFER, aaResultFrameBuffer2->getId());
+//        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+//        //Second technique zoom
+//        glBlitFramebuffer(startX, startY, endX, endY, 10, 10, 310, 310, GL_COLOR_BUFFER_BIT,
+//                          GL_NEAREST);
+//    }
     camera->incJitterPosition();
     glUseProgram(0);
     checkGlError("Renderer::render");
 }
 
-void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, FrameBuffer *aaResultFbo, Shader *screenShader) {
+void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, FrameBuffer *outFbo, Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -111,14 +113,14 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
     drawScene(isTemporalTechnique(technique), isTemporalTechnique(technique));
     //fbo->unbind();
     /* Second pass: apply AA technique */
-    aaResultFbo->bind();
+    outFbo->bind();
     if (technique == MSAA) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo->getId());
         glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     } else if (technique == SMAA1x) {
-        smaa->execute(fbo, aaResultFbo, this);
+        smaa->execute(fbo, outFbo, this);
     } else if (isTemporalTechnique(technique)) {
-        smaa->executeTemporal(fbo, aaResultFbo, fbo->getVelocityTextureId(), this, camera->getJitterPosition(), technique == SMAAT2x);
+        smaa->executeTemporal(fbo, outFbo, fbo->getVelocityTextureId(), this, camera->getJitterPosition(), technique == SMAAT2x);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);

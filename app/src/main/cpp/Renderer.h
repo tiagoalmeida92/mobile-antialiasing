@@ -159,6 +159,8 @@ private:
     glm::mat4 modelMatrix;
 
     void debugTexture(GLuint fboSrc, GLuint texSrc);
+
+    FrameBuffer *defaultFrameBuffer;
 };
 
 extern Renderer *createRenderer(RendererOptions);
