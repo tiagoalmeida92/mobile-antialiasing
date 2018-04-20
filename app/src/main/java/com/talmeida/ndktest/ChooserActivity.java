@@ -12,6 +12,7 @@ import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 public class ChooserActivity extends AppCompatActivity {
 
@@ -53,6 +54,11 @@ public class ChooserActivity extends AppCompatActivity {
         adapterModels.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         // Apply the adapter to the spinner
         spinner3DModel.setAdapter(adapterModels);
+
+        if(getPackageName().contains("hairball")){
+            Toast.makeText(this, "Hairball version - no texture model support", Toast.LENGTH_SHORT).show();
+            spinner3DModel.setSelection(1);
+        }
 
 
         checkBoxAnimateScene = findViewById(R.id.checkBox);

@@ -5,6 +5,7 @@
 
 #define isTemporalTechnique(technique) technique == SMAAT2x || technique == TAA
 
+
 static const int VERTEX_INDEX = 0;
 static const int NORMAL_INDEX = 1;
 static const int TEXCOORDS_INDEX = 2;
@@ -97,7 +98,8 @@ void Renderer::render() {
     checkGlError("Renderer::render");
 }
 
-void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, FrameBuffer *outFbo, Shader *screenShader) {
+void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, FrameBuffer *outFbo,
+                                     Shader *screenShader) {
     /* First pass: draw scene to framebuffer */
     fbo->bind();
     if (technique == SSAA) {
@@ -120,7 +122,8 @@ void Renderer::renderWithAATechnique(unsigned technique, FrameBuffer *fbo, Frame
     } else if (technique == SMAA1x) {
         smaa->execute(fbo, outFbo, this);
     } else if (isTemporalTechnique(technique)) {
-        smaa->executeTemporal(fbo, outFbo, fbo->getVelocityTextureId(), this, camera->getJitterPosition(), technique == SMAAT2x);
+        smaa->executeTemporal(fbo, outFbo, fbo->getVelocityTextureId(), this,
+                              camera->getJitterPosition(), technique == SMAAT2x);
     } else {
         glViewport(0, 0, width, height);
         glClearColor(background.r, background.g, background.b, background.a);
@@ -152,7 +155,8 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
                 cycle_ms = 0;
             }
             current_animation_angle = 360 * (cycle_ms / ANIMATION_TIME);
-            camera->setRotationY(glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
+            camera->setRotationY(
+                    glm::rotate(glm::radians(-current_animation_angle), glm::vec3(0, 1, 0)));
         }
         last_frame_ms = nowMs;
     }
@@ -162,7 +166,7 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
 
     glm::mat4 viewMatrix = camera->getViewMatrix();
     glm::mat4 projectionMatrix = camera->getProjectionMatrix();
-    if(jitter){
+    if (jitter) {
         projectionMatrix = camera->jitter();
     }
     phongShader->setMat4("V", viewMatrix);
@@ -171,7 +175,7 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     if (generateVelocityVectors) {
         phongShader->setMat4("u_unjitteredProjectionMatrix", camera->getProjectionMatrix());
         phongShader->setMat4("u_mPreviousMVP", previousMVPMatrix);
-        delta = clamp(delta / 1000.0f, 1.0f/60.0f, 1.0f/15.0f);
+        delta = clamp(delta / 1000.0f, 1.0f / 60.0f, 1.0f / 15.0f);
         float expFPS = 0.5f * (1.0f / delta);
         phongShader->setFloat("u_fHalfExposureXFramerate", expFPS);
     }
@@ -187,7 +191,9 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
     glEnableVertexAttribArray(VERTEX_INDEX);
     glEnableVertexAttribArray(NORMAL_INDEX);
+#ifndef HAIRBALL
     glEnableVertexAttribArray(TEXCOORDS_INDEX);
+#endif
     for (int i = 0; i < sceneNodes.size(); ++i) {
         SceneNode &object = sceneNodes[i];
         if (materials.size() > 0) {
@@ -205,8 +211,10 @@ void Renderer::drawScene(bool jitter, bool generateVelocityVectors) {
 
     glDisableVertexAttribArray(VERTEX_INDEX);
     glDisableVertexAttribArray(NORMAL_INDEX);
-    glDisableVertexAttribArray(TEXCOORDS_INDEX);
 
+#ifndef HAIRBALL
+    glDisableVertexAttribArray(TEXCOORDS_INDEX);
+#endif
 
 }
 
@@ -343,7 +351,7 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
                     vertex.normal[1] = 0;
                     vertex.normal[2] = 0;
                 }
-
+#ifndef HAIRBALL
                 if (idx.texcoord_index * 2 < attrib.texcoords.size()) {
                     tinyobj::real_t tx = attrib.texcoords[2 * idx.texcoord_index + 0];
                     tinyobj::real_t ty = attrib.texcoords[2 * idx.texcoord_index + 1];
@@ -353,6 +361,7 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
                     vertex.textureCoordinate[0] = 0.0f;
                     vertex.textureCoordinate[1] = 0.0f;
                 }
+#endif
                 vertexData.push_back(vertex);
             }
             index_offset += 3;
@@ -360,7 +369,7 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
             if (f == shapes[s].mesh.num_face_vertices.size() - 1) {
                 SceneNode o;
                 o.vertexDataSize = vertexData.size();
-                if(shapes.size() > 1) {
+                if (shapes.size() > 1) {
                     o.vertexData = new Vertex[o.vertexDataSize];
                     memcpy((void *) o.vertexData, (void *) vertexData.data(),
                            sizeof(Vertex) * o.vertexDataSize);
@@ -392,11 +401,11 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     addTexture("textures/test/fxaa.png", &testTextureId); //TODO temp
     // populate vertexData and indices from sceneNodes
 
-    if(sceneNodes.size() == 1){
+    if (sceneNodes.size() == 1) {
         for (int i = 0; i < vertexData.size(); ++i) {
             indices.push_back(indices.size());
         }
-    }else {
+    } else {
         for (int i = 0; i < sceneNodes.size(); i++) {
             for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
                 Vertex v;
@@ -421,10 +430,12 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     glEnableVertexAttribArray(NORMAL_INDEX);
     glVertexAttribPointer(NORMAL_INDEX, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 3));
+#ifndef HAIRBALL
     //texcoords attribute
     glEnableVertexAttribArray(TEXCOORDS_INDEX);
     glVertexAttribPointer(TEXCOORDS_INDEX, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           (void *) (sizeof(float) * 6));
+#endif
     glGenBuffers(1, &ibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint) * indices.size(), &indices[0],
@@ -516,8 +527,8 @@ void Renderer::setMaterial(tinyobj::material_t &material, SceneNode &node) {
 //        phongShader->setBool("material.hasSpecularTexture", false);
 //        phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
 //    } else {
-        phongShader->setBool("material.hasSpecularTexture", false);
-        phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
+    phongShader->setBool("material.hasSpecularTexture", false);
+    phongShader->setVec3("material.specular", glm::vec3(specx, specy, specz));
 //    }
 
     phongShader->setVec3("material.ambient", glm::vec3(ambx, amby, ambz));
@@ -618,7 +629,7 @@ void Renderer::blitFbo(GLuint fboSrc, GLuint texSrc, GLuint fboDst) {
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
-void Renderer::debugTexture(GLuint fboSrc, GLuint texSrc){
+void Renderer::debugTexture(GLuint fboSrc, GLuint texSrc) {
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
     glViewport(0, 0, width, height);
