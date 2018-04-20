@@ -360,15 +360,18 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
             if (f == shapes[s].mesh.num_face_vertices.size() - 1) {
                 SceneNode o;
                 o.vertexDataSize = vertexData.size();
-                o.vertexData = new Vertex[o.vertexDataSize];
-                memcpy((void *) o.vertexData, (void *) vertexData.data(),
-                       sizeof(Vertex) * o.vertexDataSize);
+                if(shapes.size() > 1) {
+                    o.vertexData = new Vertex[o.vertexDataSize];
+                    memcpy((void *) o.vertexData, (void *) vertexData.data(),
+                           sizeof(Vertex) * o.vertexDataSize);
+                    vertexData.clear();
+                }
                 o.startPosition = startPosition;
                 startPosition += (GLuint) o.vertexDataSize;
                 o.endPosition = o.startPosition + (GLuint) o.vertexDataSize;
                 o.material_id = lastMaterialId;
                 sceneNodes.push_back(o);
-                vertexData.clear();
+
             }
 
         }
@@ -388,14 +391,21 @@ void Renderer::createBuffers(tinyobj::attrib_t &attrib, std::vector<tinyobj::sha
     }
     addTexture("textures/test/fxaa.png", &testTextureId); //TODO temp
     // populate vertexData and indices from sceneNodes
-    for (int i = 0; i < sceneNodes.size(); i++) {
-        for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
-            Vertex v;
-            memcpy((void *) &v, (void *) &sceneNodes[i].vertexData[j], sizeof(Vertex));
-            vertexData.push_back(v);
+
+    if(sceneNodes.size() == 1){
+        for (int i = 0; i < vertexData.size(); ++i) {
             indices.push_back(indices.size());
         }
-        delete[] sceneNodes[i].vertexData;
+    }else {
+        for (int i = 0; i < sceneNodes.size(); i++) {
+            for (int j = 0; j < sceneNodes[i].vertexDataSize; j++) {
+                Vertex v;
+                memcpy((void *) &v, (void *) &sceneNodes[i].vertexData[j], sizeof(Vertex));
+                vertexData.push_back(v);
+                indices.push_back(indices.size());
+            }
+            delete[] sceneNodes[i].vertexData;
+        }
     }
     glGenVertexArrays(1, &sceneVAO);
     glBindVertexArray(sceneVAO);
