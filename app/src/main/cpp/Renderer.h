@@ -32,7 +32,7 @@ struct RendererOptions {
     bool movingCamera;
 };
 
-#define HAIRBALL
+//#define HAIRBALL
 
 struct Vertex {
     GLfloat vertex[3];
