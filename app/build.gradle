@@ -31,11 +31,14 @@ android {
             ndk {
                 abiFilter "armeabi-v7a"
             }
+            resValue "string", "app_name", '"Antialiasing"'
         }
-        x86 {
+        armTesting {
             ndk {
-                abiFilter "x86"
+                abiFilter "armeabi-v7a"
             }
+            applicationId "com.talmeida.ndktest.testing"
+            resValue "string", "app_name", '"test"'
         }
     }
     externalNativeBuild {
