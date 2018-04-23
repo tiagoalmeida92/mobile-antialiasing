@@ -60,7 +60,7 @@ class GLES3JNIView extends GLSurfaceView implements View.OnTouchListener {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        //setMeasuredDimension(230, 200);
+        setMeasuredDimension(1280, 720);
     }
 
     @Override

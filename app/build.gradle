@@ -33,12 +33,12 @@ android {
             }
             resValue "string", "app_name", '"Antialiasing"'
         }
-        armTesting {
+        arm720 {
             ndk {
                 abiFilter "armeabi-v7a"
             }
-            applicationId "com.talmeida.ndktest.testing"
-            resValue "string", "app_name", '"test"'
+            applicationId "com.talmeida.ndktest.p720"
+            resValue "string", "app_name", '"720p"'
         }
     }
     externalNativeBuild {

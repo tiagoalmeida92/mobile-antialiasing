@@ -36,7 +36,7 @@ public class MainActivity extends AppCompatActivity {
         boolean showFps = getIntent().getBooleanExtra("showFps", false);
         FrameLayout frameLayout = new FrameLayout(this);
         mView = new GLES3JNIView(this, algorithm, algorithm2, model == null ? "sponza" : model, animate);
-//        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(8, 5);
+//        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(1280, 720);
 //        mView.setLayoutParams(layoutParams);
         frameLayout.addView(mView);
         mZoomIndicatorView = new View(this);
