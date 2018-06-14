@@ -1,24 +1,29 @@
-# mobile-antialiasing
+# Mobile Antialiasing
 Application to test multiple antialiasing techniques on Android.
 
 Antialiasing modes included
 
--Multisampling
 
--Supersampling 
+        -Multisampling
 
--Fast Approximate (FXAA)
+        -Supersampling 
 
--Subpixel Morphological (SMAA)
+        -Fast Approximate (FXAA)
 
--Temporal (TAA)
+        -Subpixel Morphological (SMAA)
+
+        -Temporal (TAA)
+
+
 
 3D scenes included
 
--Crytek Sponza
+        -Crytek Sponza
 
--Hairball
+        -Hairball
 
--Bike
+        -Bike
+
+
 
 By default it supports arm devices, can be changed on app/build.gradle
